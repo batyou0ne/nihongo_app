@@ -6,29 +6,42 @@ import AuthenticationServices
 import FirebaseAuth
 import FirebaseCore
 import GoogleSignIn
+import os
 
 /// Firebase Auth işlemlerini yöneten servis.
 ///
-/// Uygulama ilk açılışta sessizce anonim oturum açar; kullanıcı daha sonra
-/// Apple ile giriş yaptığında anonim hesap Apple kimliğine "link" edilir.
-/// Böylece uid değişmez ve ilerleme verisi kaybolmaz.
+/// Uygulamada anonim oturum yoktur (plan madde 3): hesap yokken kullanıcı yalnızca
+/// gezinebilir, çalışmaya başlamak için giriş yapar (bkz. `AccountGate`).
 @Observable
 final class AuthService {
     static let shared = AuthService()
 
-    /// O anki Firebase kullanıcısı (anonim veya hesaba bağlı).
+    /// O anki Firebase kullanıcısı; giriş yapılmamışsa `nil`.
     private(set) var currentUser: FirebaseAuth.User?
 
     /// Apple ile giriş akışı için üretilen nonce (replay saldırılarını önler).
     private var currentNonce: String?
 
+    /// Firebase kayıtlı oturumu geri yükleyip ilk durumu bildirdi mi?
+    /// `false` iken uygulama açılış ekranını gösterir.
+    private(set) var isResolved = false
+
     /// Auth durumu değişikliklerini dinleyen handle (yaşam süresi boyunca tutulur).
     private var authStateListener: AuthStateDidChangeListenerHandle?
+
+    private let logger = Logger(subsystem: "com.batuhankeskn0.Nihongo-app", category: "Auth")
 
     private init() {
         currentUser = Auth.auth().currentUser
         authStateListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
-            self?.currentUser = user
+            guard let self else { return }
+            // Önceki sürümlerden kalan anonim oturum artık kullanılmıyor; kapatılır.
+            if let user, user.isAnonymous {
+                try? Auth.auth().signOut()
+                return // signOut, dinleyiciyi `nil` kullanıcıyla tekrar çağırır.
+            }
+            self.currentUser = user
+            self.isResolved = true
         }
     }
 
@@ -37,14 +50,15 @@ final class AuthService {
         currentUser?.providerData.contains { $0.providerID == "apple.com" } ?? false
     }
 
-    /// Kullanıcı hâlâ anonim mi (henüz hesap bağlamamış mı)?
-    var isAnonymous: Bool {
-        currentUser?.isAnonymous ?? true
+    /// Kullanıcı giriş yapmış mı (Apple, Google veya email — fark etmez)?
+    var hasAccount: Bool {
+        accountUID != nil
     }
 
-    /// Kullanıcının bağlı bir hesabı var mı (Apple, Google veya email — fark etmez)?
-    var hasAccount: Bool {
-        !(currentUser?.isAnonymous ?? true)
+    /// Giriş yapılmışsa hesabın kimliği; hesap yoksa `nil`.
+    var accountUID: String? {
+        guard let currentUser, !currentUser.isAnonymous else { return nil }
+        return currentUser.uid
     }
 
     /// Hesap ekranında gösterilecek email/isim.
@@ -68,25 +82,15 @@ final class AuthService {
         }
     }
 
-    /// Oturumu kapatır ve misafir moduna (yeni anonim oturum) döner.
-    func signOut() async {
-        try? Auth.auth().signOut()
-        currentUser = nil
-        await signInAnonymouslyIfNeeded()
-    }
-
-    // MARK: - Anonim oturum
-
-    /// Uygulama açılışında çağrılır: mevcut oturum yoksa anonim oturum açar.
-    /// İnternet yoksa sessizce geçer; bir sonraki açılışta tekrar denenir.
-    func signInAnonymouslyIfNeeded() async {
-        guard Auth.auth().currentUser == nil else { return }
+    /// Oturumu kapatır; uygulama hesapsız gezinme moduna döner.
+    func signOut() {
         do {
-            let result = try await Auth.auth().signInAnonymously()
-            currentUser = result.user
+            try Auth.auth().signOut()
         } catch {
-            print("Anonim oturum açılamadı: \(error.localizedDescription)")
+            logger.error("Çıkış yapılamadı: \(error.localizedDescription, privacy: .public)")
         }
+        GIDSignIn.sharedInstance.signOut()
+        currentUser = nil
     }
 
     // MARK: - Sign in with Apple
@@ -101,8 +105,7 @@ final class AuthService {
 
     /// `SignInWithAppleButton`'ın `onCompletion` sonucunu işler.
     ///
-    /// Anonim kullanıcıyı Apple kimliğine bağlar; bu Apple kimliği daha önce
-    /// başka bir hesaba bağlanmışsa o hesaba giriş yapar.
+    /// Apple kimliğiyle giriş yapar; hesap yoksa Firebase onu oluşturur.
     /// - Returns: Kullanıcı akışı kendi iptal ettiyse `false`, giriş başarılıysa `true`.
     @discardableResult
     func handleAppleCompletion(_ result: Result<ASAuthorization, Error>) async throws -> Bool {
@@ -129,14 +132,14 @@ final class AuthService {
                 rawNonce: nonce,
                 fullName: appleIDCredential.fullName
             )
-            try await linkOrSignIn(with: credential)
+            try await signIn(with: credential)
             return true
         }
     }
 
     // MARK: - Google ile giriş
 
-    /// Google giriş akışını başlatır ve sonucu Firebase hesabına bağlar.
+    /// Google giriş akışını başlatır ve Firebase'e giriş yapar.
     /// - Returns: Kullanıcı akışı kendi iptal ettiyse `false`, giriş başarılıysa `true`.
     @discardableResult
     func signInWithGoogle() async throws -> Bool {
@@ -163,7 +166,7 @@ final class AuthService {
             withIDToken: idToken,
             accessToken: result.user.accessToken.tokenString
         )
-        try await linkOrSignIn(with: credential)
+        try await signIn(with: credential)
         return true
     }
 
@@ -176,40 +179,19 @@ final class AuthService {
             .rootViewController
     }
 
-    // MARK: - Ortak bağlama akışı
+    // MARK: - Ortak giriş
 
-    /// Verilen kimliği mevcut (anonim) hesaba bağlar → uid korunur. Kimlik zaten
-    /// başka bir hesaba aitse o hesaba giriş yapar.
-    private func linkOrSignIn(with credential: AuthCredential) async throws {
-        if let user = Auth.auth().currentUser {
-            do {
-                let result = try await user.link(with: credential)
-                currentUser = result.user
-            } catch let error as NSError where error.code == AuthErrorCode.credentialAlreadyInUse.rawValue {
-                let existingCredential =
-                    (error.userInfo[AuthErrorUserInfoUpdatedCredentialKey] as? AuthCredential) ?? credential
-                let result = try await Auth.auth().signIn(with: existingCredential)
-                currentUser = result.user
-            }
-        } else {
-            let result = try await Auth.auth().signIn(with: credential)
-            currentUser = result.user
-        }
+    private func signIn(with credential: AuthCredential) async throws {
+        let result = try await Auth.auth().signIn(with: credential)
+        currentUser = result.user
     }
 
     // MARK: - Email/şifre
 
-    /// Email/şifre ile kayıt oluşturur. Mevcut anonim hesap bu kimliğe "link" edilir,
-    /// böylece uid değişmez ve o ana kadarki ilerleme korunur.
+    /// Email/şifre ile yeni hesap oluşturur ve giriş yapar.
     func signUp(email: String, password: String, displayName: String? = nil) async throws {
-        let credential = EmailAuthProvider.credential(withEmail: email, password: password)
-        if let user = Auth.auth().currentUser {
-            let result = try await user.link(with: credential)
-            currentUser = result.user
-        } else {
-            let result = try await Auth.auth().createUser(withEmail: email, password: password)
-            currentUser = result.user
-        }
+        let result = try await Auth.auth().createUser(withEmail: email, password: password)
+        currentUser = result.user
 
         if let displayName, !displayName.isEmpty, let user = Auth.auth().currentUser {
             let changeRequest = user.createProfileChangeRequest()

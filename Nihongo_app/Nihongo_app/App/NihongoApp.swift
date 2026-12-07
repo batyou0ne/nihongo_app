@@ -29,38 +29,33 @@ struct NihongoApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     @State private var modelContainer: ModelContainer?
-    @State private var currentUid: String? = nil
+    /// Açık olan container'ın ait olduğu hesap; hesapsız gezinmede `nil`.
+    @State private var containerAccountUID: String?
     /// Veritabanı açılırken kurtarma yoluna girildiyse kullanıcıya gösterilecek durum.
     @State private var storeRecovery: ModelContainerFactory.Recovery?
+
+    private var auth: AuthService { .shared }
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if let container = modelContainer {
+                if auth.isResolved, let container = modelContainer {
                     MainTabView()
                         .modelContainer(container)
-                        .id(currentUid ?? "anonymous")
+                        // Hesap değişince bütün ekranlar yeni veritabanıyla baştan kurulur.
+                        .id(containerAccountUID ?? "browsing")
                 } else {
-                    ProgressView()
+                    LaunchSplashView()
                 }
-            }
-            .task {
-                // Oturum yoksa sessizce anonim oturum aç; kullanıcı daha
-                // sonra hesap bağladığında uid korunur.
-                await AuthService.shared.signInAnonymouslyIfNeeded()
             }
             .task {
                 // StoreKit işlem dinleyicisini başlat ve mevcut haklara bak.
                 await SubscriptionManager.shared.refresh()
             }
-            .onAppear {
-                let uid = AuthService.shared.currentUser?.uid
-                self.currentUid = uid
-                loadModelContainer(for: uid)
-            }
-            .onChange(of: AuthService.shared.currentUser?.uid) { oldValue, newValue in
-                self.currentUid = newValue
-                loadModelContainer(for: newValue)
+            // Firebase kayıtlı oturumu geri yükleyince ve hesap her değiştiğinde doğru veritabanını aç.
+            .onChange(of: AccountState(isResolved: auth.isResolved, uid: auth.accountUID), initial: true) { _, state in
+                guard state.isResolved else { return }
+                loadModelContainer(forAccount: state.uid)
             }
             .onOpenURL { url in
                 // Google giriş akışının OAuth geri dönüşü (URL şeması).
@@ -82,13 +77,26 @@ struct NihongoApp: App {
         }
     }
 
-    /// Kullanıcıya özel veritabanını kurar. Açılamazsa çökme yerine kurtarma yoluna girer
-    /// ve durumu kullanıcıya bildirir (bkz. `ModelContainerFactory`).
-    private func loadModelContainer(for uid: String?) {
-        let result = ModelContainerFactory.makeContainer(for: uid)
+    /// Hesap varsa onun veritabanını, yoksa gezinme için bellek içi boş bir veritabanı kurar.
+    /// Hesabın dosyası açılamazsa çökme yerine kurtarma yoluna girer ve durumu
+    /// kullanıcıya bildirir (bkz. `ModelContainerFactory`).
+    private func loadModelContainer(forAccount uid: String?) {
+        guard modelContainer == nil || uid != containerAccountUID else { return }
+        containerAccountUID = uid
+        guard let uid else {
+            modelContainer = ModelContainerFactory.makeBrowsingContainer()
+            return
+        }
+        let result = ModelContainerFactory.makeContainer(forAccount: uid)
         modelContainer = result.container
         if let recovery = result.recovery {
             storeRecovery = recovery
         }
     }
+}
+
+/// Veritabanı seçimini belirleyen auth durumu.
+private struct AccountState: Equatable {
+    let isResolved: Bool
+    let uid: String?
 }

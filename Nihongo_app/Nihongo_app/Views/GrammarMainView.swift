@@ -22,7 +22,9 @@ struct GrammarMainView: View {
 
                             if isUnlocked {
                                 NavigationLink {
-                                    GrammarSessionView(level: level.rawValue)
+                                    AccountRequiredView {
+                                        GrammarSessionView(level: level.rawValue)
+                                    }
                                 } label: {
                                     levelRow(level, isUnlocked: true)
                                 }

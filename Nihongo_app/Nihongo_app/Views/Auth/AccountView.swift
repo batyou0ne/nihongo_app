@@ -132,7 +132,7 @@ struct AccountView: View {
             .alert(L10n.signOutConfirmTitle, isPresented: $isSignOutConfirmationPresented) {
                 Button(L10n.signOutButton, role: .destructive) {
                     Task {
-                        await AuthService.shared.signOut()
+                        AuthService.shared.signOut()
                         UserProfileService.shared.clear()
                         dismiss()
                     }

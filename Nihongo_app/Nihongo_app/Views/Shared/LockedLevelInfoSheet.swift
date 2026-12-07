@@ -75,7 +75,7 @@ struct LockedLevelInfoSheet: View {
 
                 // Aksiyon Butonları
                 VStack(spacing: 12) {
-                    Button {
+                    AccountGatedButton {
                         isPresentingExam = true
                     } label: {
                         HStack {

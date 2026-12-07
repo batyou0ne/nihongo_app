@@ -54,14 +54,16 @@ struct KanjiPartSelectionView: View {
                                 .buttonStyle(.plain)
                             } else if isUnlocked {
                                 NavigationLink {
-                                    FlashcardSessionView(
-                                        sessionKey: "kanji_\(level)_part\(index + 1)",
-                                        itemKind: .kanji,
-                                        allItems: part,
-                                        distractorPool: allKanji,
-                                        accentColor: Theme.accent,
-                                        title: "\(level) Kanji's Part \(index + 1)"
-                                    )
+                                    AccountRequiredView {
+                                        FlashcardSessionView(
+                                            sessionKey: "kanji_\(level)_part\(index + 1)",
+                                            itemKind: .kanji,
+                                            allItems: part,
+                                            distractorPool: allKanji,
+                                            accentColor: Theme.accent,
+                                            title: "\(level) Kanji's Part \(index + 1)"
+                                        )
+                                    }
                                 } label: {
                                     partRow(index: index, count: part.count, isUnlocked: true, isCompleted: isCompleted)
                                 }

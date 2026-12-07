@@ -60,13 +60,17 @@ struct AlphabetMainView: View {
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     NavigationLink {
-                        LearningView(characterType: .hiragana)
+                        AccountRequiredView {
+                            LearningView(characterType: .hiragana)
+                        }
                     } label: {
                         ModuleCard(kind: .hiraganaCharacter, subtitle: "あいうえお", learned: learnedCount(.hiraganaCharacter))
                     }
 
                     NavigationLink {
-                        LearningView(characterType: .katakana)
+                        AccountRequiredView {
+                            LearningView(characterType: .katakana)
+                        }
                     } label: {
                         ModuleCard(kind: .katakanaCharacter, subtitle: "アイウエオ", learned: learnedCount(.katakanaCharacter))
                     }

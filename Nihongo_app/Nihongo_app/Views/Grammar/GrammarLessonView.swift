@@ -36,7 +36,9 @@ struct GrammarLessonView: View {
                     .padding(.top, 4)
                 } else {
                     NavigationLink {
-                        GrammarPracticeView(points: [point], title: point.title)
+                        AccountRequiredView {
+                            GrammarPracticeView(points: [point], title: point.title)
+                        }
                     } label: {
                         Text("Pratiğe geç →")
                             .font(.system(size: 17, weight: .bold))

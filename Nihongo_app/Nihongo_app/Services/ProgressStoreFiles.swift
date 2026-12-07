@@ -2,15 +2,12 @@ import Foundation
 import SwiftData
 import os
 
-/// Kullanıcıya özel ilerleme dosyalarının (`Application Support/progress_<id>.store`)
-/// yerini bilir; onları yedekler, taşır ve içeriklerini özetler.
+/// Hesaba özel ilerleme dosyalarının (`Application Support/progress_<uid>.store`)
+/// yerini bilir ve onları yedekler.
 ///
 /// Bu tipteki dosya işlemleri, ilgili dosyayı açık tutan bir `ModelContainer` yokken
 /// çağrılmalıdır. Açık bir veritabanının altından dosya taşımak veriyi bozar.
 enum ProgressStoreFiles {
-
-    /// Kullanıcı kimliği henüz yokken (ör. çevrimdışı ilk açılış) kullanılan dosyanın kimliği.
-    nonisolated static let guestStoreID = "anonymous"
 
     /// SQLite'ın ana dosyaya eşlik eden yan dosyaları.
     nonisolated private static let sidecarSuffixes = ["", "-shm", "-wal"]
@@ -22,10 +19,6 @@ enum ProgressStoreFiles {
     }
 
     // MARK: - Konumlar
-
-    nonisolated static func storeID(for uid: String?) -> String {
-        uid ?? guestStoreID
-    }
 
     /// `Application Support` klasörü. İlk açılışta yoksa oluşturulur.
     nonisolated static func supportDirectory() -> URL? {
@@ -40,11 +33,6 @@ enum ProgressStoreFiles {
 
     nonisolated static func storeURL(for storeID: String, in supportURL: URL) -> URL {
         supportURL.appendingPathComponent("progress_\(storeID).store")
-    }
-
-    nonisolated static func storeExists(_ storeID: String) -> Bool {
-        guard let supportURL = supportDirectory() else { return false }
-        return FileManager.default.fileExists(atPath: storeURL(for: storeID, in: supportURL).path)
     }
 
     // MARK: - Yedekleme ve taşıma
@@ -78,27 +66,6 @@ enum ProgressStoreFiles {
         return backupFolder
     }
 
-    /// `source` dosyasını `target` dosyası yapar. Hedefte dosya varsa önce yedeklenir.
-    /// - Returns: Hedefin yedek klasörü; hedefte dosya yoksa `nil`.
-    @discardableResult
-    nonisolated static func adopt(from source: String, to target: String) throws -> URL? {
-        guard source != target else { return nil }
-        guard let supportURL = supportDirectory() else { throw FileError.applicationSupportUnavailable }
-
-        let targetBackup = try backUp(storeID: target)
-        let fileManager = FileManager.default
-        let sourceURL = storeURL(for: source, in: supportURL)
-        let targetURL = storeURL(for: target, in: supportURL)
-
-        for suffix in sidecarSuffixes {
-            let from = URL(fileURLWithPath: sourceURL.path + suffix)
-            guard fileManager.fileExists(atPath: from.path) else { continue }
-            try fileManager.moveItem(at: from, to: URL(fileURLWithPath: targetURL.path + suffix))
-        }
-        logger.notice("Misafir ilerlemesi hesaba taşındı")
-        return targetBackup
-    }
-
     /// Önceki sürümlerin tek ortak `default.store` dosyasını, bu kimliğin dosyası henüz
     /// yoksa ona taşır (ilerleme kaybını önlemek için).
     nonisolated static func migrateLegacyDefaultStoreIfNeeded(to storeID: String) {
@@ -118,49 +85,6 @@ enum ProgressStoreFiles {
             }
         } catch {
             logger.error("Eski default.store taşınamadı: \(String(describing: error), privacy: .public)")
-        }
-    }
-
-    // MARK: - Özet
-
-    /// Dosyanın içeriğini arka planda özetler.
-    /// - Returns: Dosya yoksa ya da açılamadıysa `nil`.
-    @concurrent
-    nonisolated static func summary(for storeID: String) async -> ProgressSummary? {
-        guard let supportURL = supportDirectory() else { return nil }
-        let url = storeURL(for: storeID, in: supportURL)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-
-        do {
-            let schema = Schema(versionedSchema: KaimonCurrentSchema.self)
-            let container = try ModelContainer(
-                for: schema,
-                migrationPlan: KaimonMigrationPlan.self,
-                configurations: [ModelConfiguration(schema: schema, url: url)]
-            )
-            let context = ModelContext(container)
-
-            let studied = try context.fetchCount(FetchDescriptor<LearningItemProgress>())
-            let learned = try context.fetchCount(FetchDescriptor<LearningItemProgress>(
-                predicate: #Predicate { $0.isLearned }
-            ))
-            let activities = try context.fetch(FetchDescriptor<DailyActivity>())
-            let progress = try context.fetch(FetchDescriptor<UserProgress>())
-
-            // Kayıtlarda tek bir `UserProgress` beklenir; birden fazlaysa en büyük değer alınır.
-            let xp = max(progress.map(\.totalXP).max() ?? 0, activities.reduce(0) { $0 + $1.xpEarned })
-            let lastDate = progress.compactMap(\.lastStudyDate).max()
-
-            return ProgressSummary(
-                studiedItemCount: studied,
-                learnedItemCount: learned,
-                activeDayCount: activities.count,
-                totalXP: xp,
-                lastStudyDate: lastDate
-            )
-        } catch {
-            logger.error("İlerleme dosyası özetlenemedi: \(String(describing: error), privacy: .public)")
-            return nil
         }
     }
 }

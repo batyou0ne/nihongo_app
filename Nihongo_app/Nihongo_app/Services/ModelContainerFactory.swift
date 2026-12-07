@@ -2,7 +2,11 @@ import Foundation
 import SwiftData
 import os
 
-/// Kullanıcıya özel SwiftData container'ını (`progress_<uid>.store`) kurar.
+/// SwiftData container'larını kurar.
+///
+/// - Giriş yapılmışsa hesabın kendi dosyası (`progress_<uid>.store`) açılır.
+/// - Hesap yokken (yalnızca gezinme) bellek içi, boş bir container kullanılır. Çalışma
+///   ekranları hesap istediği için bu container'a kalıcı bir ilerleme yazılmaz (plan madde 3).
 ///
 /// Açılışta veritabanı açılamazsa uygulama çökmez:
 /// 1. Önce `KaimonMigrationPlan` ile normal açılış denenir (gerekirse şema göçü yapılır).
@@ -32,8 +36,15 @@ enum ModelContainerFactory {
 
     // MARK: - Giriş noktası
 
-    static func makeContainer(for uid: String?) -> Result {
-        let storeID = ProgressStoreFiles.storeID(for: uid)
+    /// Hesap yokken kullanılan, uygulama kapanınca silinen container.
+    static func makeBrowsingContainer() -> ModelContainer {
+        let schema = Schema(versionedSchema: KaimonCurrentSchema.self)
+        return inMemoryResult(schema: schema).container
+    }
+
+    /// Hesabın ilerleme dosyasını açar; açılamazsa kurtarma yoluna girer.
+    static func makeContainer(forAccount uid: String) -> Result {
+        let storeID = uid
         let schema = Schema(versionedSchema: KaimonCurrentSchema.self)
 
         guard let supportURL = ProgressStoreFiles.supportDirectory() else {

@@ -72,7 +72,7 @@ struct StoryReaderView: View {
                     }
                 }
                 
-                Button {
+                AccountGatedButton {
                     XPManager.shared.addXP(action: .storyCompleted, context: modelContext)
                     let userProgress = userProgressRecords.first ?? {
                         let newProgress = UserProgress()

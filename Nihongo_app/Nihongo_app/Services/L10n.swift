@@ -188,7 +188,7 @@ enum L10n {
     static var forgotPassword: String { lang == .turkish ? "Şifremi unuttum" : "Forgot password" }
     static var orDivider: String { lang == .turkish ? "veya" : "or" }
     static var googleSignIn: String { lang == .turkish ? "Google ile devam et" : "Continue with Google" }
-    static var continueAsGuest: String { lang == .turkish ? "Şimdilik misafir olarak devam et" : "Continue as guest for now" }
+    static var continueAsGuest: String { lang == .turkish ? "Şimdilik göz atmaya devam et" : "Keep browsing for now" }
     static var emptyEmailPassword: String { lang == .turkish ? "Email ve şifre boş bırakılamaz." : "Email and password cannot be empty." }
     static var emptyName: String { lang == .turkish ? "Ad ve soyad boş bırakılamaz." : "First and last name cannot be empty." }
     static var passwordResetPrompt: String { lang == .turkish ? "Şifre sıfırlama için üstteki alana email adresini yaz." : "Enter your email above to reset your password." }
@@ -372,46 +372,25 @@ enum L10n {
     static var appName: String { "Kaimon" }
     static var launchPreparing: String { lang == .turkish ? "Hazırlanıyor…" : "Getting ready…" }
 
-    // MARK: - Hesap geçişinde ilerleme seçimi
-    static var handoffTitle: String {
-        lang == .turkish ? "Hangi ilerlemeyle devam edelim?" : "Which progress should we keep?"
+    // MARK: - Hesap kapısı
+    static var accountRequiredTitle: String {
+        lang == .turkish ? "Çalışmak için giriş yap" : "Sign in to start studying"
     }
-    static var handoffMessage: String {
+    static var accountRequiredMessage: String {
         lang == .turkish
-            ? "Bu hesapta kayıtlı bir ilerleme var, giriş yapmadan önce bu cihazda da çalışmışsın. Hangisiyle devam edeceğini seç. Seçmediğin ilerleme silinmez, cihazda yedeklenir."
-            : "This account already has saved progress, and you also studied on this device before signing in. Choose which one to continue with. The other one isn't deleted; it's backed up on this device."
+            ? "Uygulamada göz atmak serbest. Çalışmaya başlamak, ilerlemeni kaydetmek ve AI ile pratik yapmak için bir hesap gerekiyor."
+            : "You can browse the app freely. To start studying, save your progress and practice with AI, you need an account."
     }
-    static var handoffGuestTitle: String { lang == .turkish ? "Giriş yapmadan önceki" : "Before signing in" }
-    static var handoffAccountTitle: String { lang == .turkish ? "Hesabındaki" : "In your account" }
-    static var handoffKeepGuest: String {
-        lang == .turkish ? "Giriş öncesini kullan" : "Use progress from before signing in"
+    static var accountRequiredButton: String {
+        lang == .turkish ? "Giriş yap veya hesap aç" : "Sign in or create an account"
     }
-    static var handoffKeepAccount: String { lang == .turkish ? "Hesabımdakini kullan" : "Use my account's progress" }
-    static var handoffWorking: String { lang == .turkish ? "İlerleme hazırlanıyor…" : "Preparing your progress…" }
-
-    static func summaryStudiedItems(_ count: Int) -> String {
-        lang == .turkish ? "\(count) öğe çalışıldı" : "\(count) items studied"
-    }
-    static func summaryLearnedItems(_ count: Int) -> String {
-        lang == .turkish ? "\(count) öğe öğrenildi" : "\(count) items learned"
-    }
-    static func summaryActiveDays(_ count: Int) -> String {
-        lang == .turkish ? "\(count) gün çalışıldı" : count == 1 ? "1 day of study" : "\(count) days of study"
-    }
-    static func summaryXP(_ xp: Int) -> String { "\(xp) XP" }
-    static func summaryLastStudy(_ date: Date) -> String {
-        let locale = Locale(identifier: lang == .turkish ? "tr_TR" : "en_US")
-        let text = date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
-        return lang == .turkish ? "Son çalışma: \(text)" : "Last studied: \(text)"
-    }
-    static var summaryNoLastStudy: String { lang == .turkish ? "Son çalışma tarihi yok" : "No study date yet" }
 
     // MARK: - Çıkış onayı
     static var signOutConfirmTitle: String { lang == .turkish ? "Çıkış yapılsın mı?" : "Sign out?" }
     static var signOutConfirmMessage: String {
         lang == .turkish
-            ? "İlerlemen bu hesapta kalır; bu cihazda tekrar giriş yaptığında geri gelir. Çıkıştan sonra bu cihazda boş bir misafir profiliyle devam edersin."
-            : "Your progress stays with this account and comes back when you sign in again on this device. After signing out, you'll continue with an empty guest profile."
+            ? "İlerlemen bu hesapta kalır; bu cihazda tekrar giriş yaptığında geri gelir. Çıkış yaptıktan sonra uygulamada gezinebilirsin, çalışmak için yeniden giriş yapman gerekir."
+            : "Your progress stays with this account and comes back when you sign in again on this device. After signing out you can still browse the app, but you'll need to sign in again to study."
     }
     static var cancel: String { lang == .turkish ? "Vazgeç" : "Cancel" }
 }
