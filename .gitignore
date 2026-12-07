@@ -30,3 +30,13 @@ Nihongo_android/.cxx/
 Nihongo_android/.navigation/
 Nihongo_android/captures/
 
+
+# Firebase CLI (proje kimliği public repoda paylaşılmasın diye .firebaserc yerel tutulur)
+.firebaserc
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Yerel olarak saklanan eski gizli dosyalar (uygulamaya derlenmez)
+.local/

@@ -45,6 +45,14 @@ struct DailyQuota {
         defaults.set(used + 1, forKey: countKey)
     }
 
+    /// Sunucunun bildirdiği kalan hakka göre yerel sayacı eşitler.
+    /// Asıl kota sunucudadır; yerel sayaç yalnızca arayüzde kalan hakkı göstermek içindir.
+    func syncRemaining(_ serverRemaining: Int) {
+        rolloverIfNeeded()
+        let clamped = min(max(0, serverRemaining), limit + bonus)
+        defaults.set(limit + bonus - clamped, forKey: countKey)
+    }
+
     /// Ödüllü reklam vb. ile ek hak ekler (reklam aşamasında kullanılacak).
     func grantBonus(_ amount: Int) {
         rolloverIfNeeded()
@@ -86,9 +94,11 @@ final class FeatureGate {
         subscription.isPro || aiQuota.remaining > 0
     }
 
-    func recordAIMessage() {
+    /// AI kotası sunucuda tutulur (`functions/src/quota.ts`). Her yanıttan sonra
+    /// sunucunun bildirdiği kalan hak buraya yazılır ki arayüzdeki sayaç doğru kalsın.
+    func syncAIQuota(remaining: Int) {
         guard !subscription.isPro else { return }
-        aiQuota.consume()
+        aiQuota.syncRemaining(remaining)
         revision += 1
     }
 
