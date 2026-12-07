@@ -76,14 +76,16 @@ struct VocabularyPartSelectionView: View {
                                     .buttonStyle(.plain)
                                 } else if isUnlocked {
                                     NavigationLink {
-                                        FlashcardSessionView(
-                                            sessionKey: "vocab_\(level)_part\(index + 1)",
-                                            itemKind: .vocabularyWord,
-                                            allItems: part,
-                                            distractorPool: allWords,
-                                            accentColor: Theme.accent,
-                                            title: "\(level) Kelimeler Part \(index + 1)"
-                                        )
+                                        AccountRequiredView {
+                                            FlashcardSessionView(
+                                                sessionKey: "vocab_\(level)_part\(index + 1)",
+                                                itemKind: .vocabularyWord,
+                                                allItems: part,
+                                                distractorPool: allWords,
+                                                accentColor: Theme.accent,
+                                                title: "\(level) Kelimeler Part \(index + 1)"
+                                            )
+                                        }
                                     } label: {
                                         partRow(index: index, count: part.count, isUnlocked: true, isCompleted: isCompleted)
                                     }
@@ -133,14 +135,16 @@ struct VocabularyPartSelectionView: View {
 
     private func continueCard(index: Int) -> some View {
         NavigationLink {
-            FlashcardSessionView(
-                sessionKey: "vocab_\(level)_part\(index + 1)",
-                itemKind: .vocabularyWord,
-                allItems: parts[index],
-                distractorPool: allWords,
-                accentColor: Theme.accent,
-                title: "\(level) Kelimeler Part \(index + 1)"
-            )
+            AccountRequiredView {
+                FlashcardSessionView(
+                    sessionKey: "vocab_\(level)_part\(index + 1)",
+                    itemKind: .vocabularyWord,
+                    allItems: parts[index],
+                    distractorPool: allWords,
+                    accentColor: Theme.accent,
+                    title: "\(level) Kelimeler Part \(index + 1)"
+                )
+            }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {

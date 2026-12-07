@@ -2,7 +2,9 @@ import SwiftUI
 import SwiftData
 
 struct MainTabView: View {
-    @State private var selectedTab: Int = 0
+    /// Giriş/çıkışta ekranlar yeni veritabanıyla baştan kurulur (`NihongoApp`);
+    /// kullanıcı aynı sekmede kalsın diye seçim sahne düzeyinde saklanır.
+    @SceneStorage("mainTab.selectedTab") private var selectedTab: Int = 0
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
     @State private var tabBarManager = TabBarManager.shared

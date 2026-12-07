@@ -6,7 +6,8 @@ import FirebaseAuth
 /// (Hesap silme, account-management aşamasında eklenecek.)
 struct AccountView: View {
     @Environment(\.dismiss) private var dismiss
-    
+    @State private var isSignOutConfirmationPresented = false
+
     @State private var isDailyReminderEnabled: Bool = UserDefaults.standard.bool(forKey: "isDailyReminderEnabled")
     @State private var reminderTime: Date = {
         let savedTime = UserDefaults.standard.double(forKey: "reminderTimeInterval")
@@ -125,13 +126,21 @@ struct AccountView: View {
             .padding(.bottom, 32)
 
             Button(L10n.signOutButton) {
-                Task {
-                    await AuthService.shared.signOut()
-                    UserProfileService.shared.clear()
-                    dismiss()
-                }
+                isSignOutConfirmationPresented = true
             }
             .buttonStyle(PrimaryButtonStyle())
+            .alert(L10n.signOutConfirmTitle, isPresented: $isSignOutConfirmationPresented) {
+                Button(L10n.signOutButton, role: .destructive) {
+                    Task {
+                        AuthService.shared.signOut()
+                        UserProfileService.shared.clear()
+                        dismiss()
+                    }
+                }
+                Button(L10n.cancel, role: .cancel) {}
+            } message: {
+                Text(L10n.signOutConfirmMessage)
+            }
 
             Spacer()
         }

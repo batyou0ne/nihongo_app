@@ -2,7 +2,11 @@ import Foundation
 import SwiftData
 import os
 
-/// Kullanıcıya özel SwiftData container'ını (`progress_<uid>.store`) kurar.
+/// SwiftData container'larını kurar.
+///
+/// - Giriş yapılmışsa hesabın kendi dosyası (`progress_<uid>.store`) açılır.
+/// - Hesap yokken (yalnızca gezinme) bellek içi, boş bir container kullanılır. Çalışma
+///   ekranları hesap istediği için bu container'a kalıcı bir ilerleme yazılmaz (plan madde 3).
 ///
 /// Açılışta veritabanı açılamazsa uygulama çökmez:
 /// 1. Önce `KaimonMigrationPlan` ile normal açılış denenir (gerekirse şema göçü yapılır).
@@ -30,21 +34,25 @@ enum ModelContainerFactory {
 
     private static let logger = Logger(subsystem: "com.batuhankeskn0.Nihongo-app", category: "Persistence")
 
-    /// SQLite'ın ana dosyaya eşlik eden yan dosyaları.
-    private static let sidecarSuffixes = ["", "-shm", "-wal"]
-
     // MARK: - Giriş noktası
 
-    static func makeContainer(for uid: String?) -> Result {
-        let userId = uid ?? "anonymous"
+    /// Hesap yokken kullanılan, uygulama kapanınca silinen container.
+    static func makeBrowsingContainer() -> ModelContainer {
+        let schema = Schema(versionedSchema: KaimonCurrentSchema.self)
+        return inMemoryResult(schema: schema).container
+    }
+
+    /// Hesabın ilerleme dosyasını açar; açılamazsa kurtarma yoluna girer.
+    static func makeContainer(forAccount uid: String) -> Result {
+        let storeID = uid
         let schema = Schema(versionedSchema: KaimonCurrentSchema.self)
 
-        guard let supportURL = applicationSupportURL() else {
+        guard let supportURL = ProgressStoreFiles.supportDirectory() else {
             return inMemoryResult(schema: schema)
         }
 
-        let storeURL = supportURL.appendingPathComponent("progress_\(userId).store")
-        migrateLegacyDefaultStoreIfNeeded(supportURL: supportURL, storeURL: storeURL)
+        let storeURL = ProgressStoreFiles.storeURL(for: storeID, in: supportURL)
+        ProgressStoreFiles.migrateLegacyDefaultStoreIfNeeded(to: storeID)
 
         // 1. Normal açılış (gerekirse şema göçü).
         do {
@@ -55,7 +63,8 @@ enum ModelContainerFactory {
 
         // 2. Yedekle ve boş veritabanıyla yeniden dene.
         do {
-            let backupFolder = try backUpStoreFiles(at: storeURL, supportURL: supportURL, userId: userId)
+            let backupFolder = try ProgressStoreFiles.backUp(storeID: storeID)
+                ?? supportURL.appendingPathComponent("StoreBackups", isDirectory: true)
             let container = try makePersistentContainer(schema: schema, storeURL: storeURL)
             logger.notice("Veritabanı sıfırlandı. Yedek: \(backupFolder.lastPathComponent, privacy: .public)")
             return Result(container: container, recovery: .resetWithBackup(backupFolder: backupFolder))
@@ -88,58 +97,5 @@ enum ModelContainerFactory {
             // (geliştirme hatası). Bu noktada çalışmaya devam etmenin yolu yok.
             fatalError("Bellek içi SwiftData container'ı kurulamadı; şema tanımı hatalı: \(error)")
         }
-    }
-
-    private static func applicationSupportURL() -> URL? {
-        let fileManager = FileManager.default
-        guard let url = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            logger.fault("Application Support klasörü bulunamadı")
-            return nil
-        }
-        // İlk açılışta klasör henüz olmayabilir.
-        try? fileManager.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
-    /// Kullanıcıya özel veritabanından önceki sürümlerin tek ortak `default.store` dosyasını,
-    /// bu kullanıcının dosyası henüz yoksa ona taşır (ilerleme kaybını önlemek için).
-    private static func migrateLegacyDefaultStoreIfNeeded(supportURL: URL, storeURL: URL) {
-        let fileManager = FileManager.default
-        let legacyURL = supportURL.appendingPathComponent("default.store")
-        guard fileManager.fileExists(atPath: legacyURL.path),
-              !fileManager.fileExists(atPath: storeURL.path) else { return }
-
-        do {
-            for suffix in sidecarSuffixes {
-                let source = URL(fileURLWithPath: legacyURL.path + suffix)
-                let destination = URL(fileURLWithPath: storeURL.path + suffix)
-                if fileManager.fileExists(atPath: source.path) {
-                    try fileManager.moveItem(at: source, to: destination)
-                }
-            }
-        } catch {
-            logger.error("Eski default.store taşınamadı: \(String(describing: error), privacy: .public)")
-        }
-    }
-
-    /// Veritabanı dosyalarını (`.store`, `-shm`, `-wal`) zaman damgalı bir yedek klasörüne taşır.
-    private static func backUpStoreFiles(at storeURL: URL, supportURL: URL, userId: String) throws -> URL {
-        let fileManager = FileManager.default
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-
-        let backupFolder = supportURL
-            .appendingPathComponent("StoreBackups", isDirectory: true)
-            .appendingPathComponent("progress_\(userId)_\(formatter.string(from: .now))", isDirectory: true)
-        try fileManager.createDirectory(at: backupFolder, withIntermediateDirectories: true)
-
-        for suffix in sidecarSuffixes {
-            let source = URL(fileURLWithPath: storeURL.path + suffix)
-            guard fileManager.fileExists(atPath: source.path) else { continue }
-            let destination = backupFolder.appendingPathComponent(source.lastPathComponent)
-            try fileManager.moveItem(at: source, to: destination)
-        }
-        return backupFolder
     }
 }

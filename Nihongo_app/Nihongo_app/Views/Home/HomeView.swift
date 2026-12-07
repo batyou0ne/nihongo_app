@@ -240,7 +240,9 @@ struct HomeView: View {
 
             VStack(spacing: 12) {
                 NavigationLink {
-                    ReviewListView()
+                    AccountRequiredView {
+                        ReviewListView()
+                    }
                 } label: {
                     UtilityCard(
                         systemImage: "exclamationmark.arrow.circlepath",
@@ -273,7 +275,9 @@ struct HomeView: View {
             
             VStack(spacing: 12) {
                 NavigationLink {
-                    ScenarioListView()
+                    AccountRequiredView {
+                        ScenarioListView()
+                    }
                 } label: {
                     UtilityCard(
                         systemImage: "person.2.fill",
@@ -283,7 +287,7 @@ struct HomeView: View {
                     )
                 }
                 
-                Button {
+                AccountGatedButton {
                     showChat = true
                 } label: {
                     UtilityCard(

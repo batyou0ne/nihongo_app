@@ -188,7 +188,7 @@ enum L10n {
     static var forgotPassword: String { lang == .turkish ? "Şifremi unuttum" : "Forgot password" }
     static var orDivider: String { lang == .turkish ? "veya" : "or" }
     static var googleSignIn: String { lang == .turkish ? "Google ile devam et" : "Continue with Google" }
-    static var continueAsGuest: String { lang == .turkish ? "Şimdilik misafir olarak devam et" : "Continue as guest for now" }
+    static var continueAsGuest: String { lang == .turkish ? "Şimdilik göz atmaya devam et" : "Keep browsing for now" }
     static var emptyEmailPassword: String { lang == .turkish ? "Email ve şifre boş bırakılamaz." : "Email and password cannot be empty." }
     static var emptyName: String { lang == .turkish ? "Ad ve soyad boş bırakılamaz." : "First and last name cannot be empty." }
     static var passwordResetPrompt: String { lang == .turkish ? "Şifre sıfırlama için üstteki alana email adresini yaz." : "Enter your email above to reset your password." }
@@ -367,5 +367,31 @@ enum L10n {
     static var aiErrorUnexpected: String {
         lang == .turkish ? "Beklenmeyen bir hata oluştu. Lütfen tekrar dene." : "Something went wrong. Please try again."
     }
+
+    // MARK: - Açılış
+    static var appName: String { "Kaimon" }
+    static var launchPreparing: String { lang == .turkish ? "Hazırlanıyor…" : "Getting ready…" }
+
+    // MARK: - Hesap kapısı
+    static var accountRequiredTitle: String {
+        lang == .turkish ? "Çalışmak için giriş yap" : "Sign in to start studying"
+    }
+    static var accountRequiredMessage: String {
+        lang == .turkish
+            ? "Uygulamada göz atmak serbest. Çalışmaya başlamak, ilerlemeni kaydetmek ve AI ile pratik yapmak için bir hesap gerekiyor."
+            : "You can browse the app freely. To start studying, save your progress and practice with AI, you need an account."
+    }
+    static var accountRequiredButton: String {
+        lang == .turkish ? "Giriş yap veya hesap aç" : "Sign in or create an account"
+    }
+
+    // MARK: - Çıkış onayı
+    static var signOutConfirmTitle: String { lang == .turkish ? "Çıkış yapılsın mı?" : "Sign out?" }
+    static var signOutConfirmMessage: String {
+        lang == .turkish
+            ? "İlerlemen bu hesapta kalır; bu cihazda tekrar giriş yaptığında geri gelir. Çıkış yaptıktan sonra uygulamada gezinebilirsin, çalışmak için yeniden giriş yapman gerekir."
+            : "Your progress stays with this account and comes back when you sign in again on this device. After signing out you can still browse the app, but you'll need to sign in again to study."
+    }
+    static var cancel: String { lang == .turkish ? "Vazgeç" : "Cancel" }
 }
 

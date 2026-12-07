@@ -3,9 +3,8 @@ import AuthenticationServices
 
 /// Hesap oluşturma / giriş ekranı.
 ///
-/// Misafir kullanımı engellemez; kullanıcı isterse email/şifre veya Apple ile
-/// hesap bağlayıp ilerlemesini buluta taşır. Anonim hesap yeni kimliğe "link"
-/// edildiği için o ana kadarki ilerleme korunur (bkz. AuthService).
+/// Çalışma ekranları hesap ister (bkz. `AccountGate.swift`); kullanıcı buradan
+/// email/şifre, Google veya Apple ile giriş yapar ya da şimdilik göz atmaya döner.
 struct SignInView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
