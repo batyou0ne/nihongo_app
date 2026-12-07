@@ -2,7 +2,7 @@
 
 Plan madde 2 ile Gemini anahtarı uygulamadan çıkarıldı. iOS uygulaması artık Firebase Cloud Functions'taki `chat` fonksiyonuna istek atıyor (`functions/src/index.ts`). Anahtar, sistem talimatı ve günlük kota sunucuda.
 
-Kod hazır. Aşağıdaki adımlar Firebase/Google Cloud konsolunda **elle** yapılmalı. Bunlar yapılana kadar AI sohbeti "Beklenmeyen bir hata oluştu" mesajı gösterir (fonksiyon yayında değil).
+Aşağıdaki adımlar Firebase/Google Cloud konsolunda **elle** yapılır. Yeni bir projede bu adımlar bitmeden AI sohbeti hata mesajı gösterir. Mevcut projedeki durum için en alttaki kontrol listesine bakın.
 
 ## 1. Firebase projesini Blaze planına geçir
 
@@ -15,6 +15,16 @@ Cloud Functions ve Secret Manager yalnızca Blaze (kullandıkça öde) planında
 ```bash
 npm i -g firebase-tools
 ```
+
+`EACCES` hatası alınırsa npm'in global klasörünü ev dizinine al, sonra komutu tekrarla:
+
+```bash
+npm config set prefix ~/.npm-global
+```
+
+`~/.npm-global/bin` klasörü `PATH`'e eklenmeli (ör. `~/.zshrc` içinde `export PATH="$HOME/.npm-global/bin:$PATH"`).
+
+Bütün `firebase` komutları **depo kökünde** çalıştırılır (`firebase.json` ve `.firebaserc` orada).
 
 ```bash
 firebase login
@@ -33,6 +43,8 @@ Bu komut `.firebaserc` dosyasını oluşturur. Dosya `.gitignore`'da, commit edi
 Eski anahtar uygulama paketine gömülü olarak dağıtıldığı için ele geçmiş sayılmalı.
 
 1. Google AI Studio veya Google Cloud Console → API anahtarları → **yeni anahtar** oluştur.
+   - Anahtarın bağlı olduğu projede AI Studio faturalandırması yoksa ve ücretsiz katman o projede kullanılamıyorsa Gemini **402** döner (sohbette "AI şu an yanıt veremiyor"). Geliştirme için AI Studio'nun "Default Gemini Project"indeki ücretsiz anahtar yeterli.
+   - Ücretsiz katmanda Google gönderilen içeriği ürünlerini geliştirmek için kullanabilir ve istek sınırları düşüktür. **Yayından önce** anahtarın projesinde faturalandırma açılıp ücretli katmana geçilmeli, gizlilik politikası buna göre yazılmalı.
 2. Yeni anahtarı sunucuya gizli değer olarak kaydet (komut anahtarı sorar, terminal geçmişine düşmez):
    ```bash
    firebase functions:secrets:set GEMINI_API_KEY
@@ -44,13 +56,21 @@ Eski anahtar uygulama paketine gömülü olarak dağıtıldığı için ele geç
 
 Fonksiyon `enforceAppCheck: true` ve `consumeAppCheckToken: true` ile çalışır: geçerli App Check jetonu olmayan istekler reddedilir.
 
+### Hizmet hesabına doğrulama rolü
+
+`consumeAppCheckToken` jetonu tek kullanımlık yapmak için App Check API'sini çağırır. Bunun için fonksiyonun çalıştığı hizmet hesabına rol verilmeli:
+
+- Google Cloud Console → IAM → `PROJE_NUMARASI-compute@developer.gserviceaccount.com` → **Firebase App Check Token Verifier** rolü.
+- Rol yoksa fonksiyon loglarında `firebaseappcheck.appCheckTokens.verify denied` görünür, uygulamada "uygulama doğrulanamadı" hatası çıkar.
+
 ### Geliştirme (simülatör ve Debug derlemeleri)
 
 Debug derlemelerde `AppCheckDebugProvider` kullanılıyor (`Services/AppCheckProviderFactory.swift`).
 
-1. Uygulamayı Xcode'dan çalıştır. Konsolda şu satır görünür:
+1. Önce Firebase konsolu → App Check → Uygulamalar → iOS uygulamasında bir sağlayıcı (**App Attest**) kaydet. "Hata ayıklama jetonlarını yönet" menüsü ancak bir sağlayıcı kayıtlıyken görünür. Kayıt için ücretli hesap gerekmez; ücretli hesap yalnızca uygulamada App Attest yeteneğini açmak için gerekir.
+2. Uygulamayı Xcode'dan çalıştır ve AI sohbetinden bir mesaj gönder. Jeton konsola bazen yalnızca ilk App Check isteğinde yazılır:
    `[AppCheckCore][I-GAC004001] App Check debug token: '<jeton>'`
-2. Firebase konsolu → App Check → Uygulamalar → iOS uygulaması → ⋮ → **Hata ayıklama jetonlarını yönet** → jetonu ekle.
+3. Konsol → App Check → iOS uygulaması → ⋮ → **Hata ayıklama jetonlarını yönet** → jetonu ekle.
 3. Jeton simülatörün uygulama verisine bağlıdır; uygulama silinirse yenisi üretilir. Sabit jeton için şemada (Edit Scheme → Run → Arguments → Environment) `FIRAAppCheckDebugToken` değişkenine konsolda tanımladığın jetonu yazabilirsin. Bu jeton gizlidir, commit edilmez.
 
 ### Yayın (TestFlight ve App Store)
@@ -58,9 +78,9 @@ Debug derlemelerde `AppCheckDebugProvider` kullanılıyor (`Services/AppCheckPro
 Release derlemeler **App Attest** kullanır.
 
 - App Attest için **ücretli Apple Developer hesabı** gerekiyor. Proje şu an Personal Team ile imzalanıyor, bu yüzden App Attest yeteneği (capability) henüz eklenmedi.
-- Ücretli hesaba geçince:
+- App Attest sağlayıcısı konsolda kayıtlı (yukarıdaki adım 1). Ücretli hesaba geçince:
   1. Xcode → Signing & Capabilities → **App Attest** ekle. Entitlement'ta ortam `production` olmalı.
-  2. Firebase konsolu → App Check → iOS uygulaması → **App Attest** sağlayıcısını kaydet (Team ID gerekli).
+  2. Konsoldaki App Attest kaydında Team ID'nin ücretli hesabınkiyle aynı olduğunu kontrol et.
 - Bu yapılmadan TestFlight derlemesinde AI sohbeti çalışmaz.
 
 ## 5. Firestore kuralları
@@ -72,14 +92,16 @@ Fonksiyon iki koleksiyon kullanır. İkisi de Admin SDK ile yazılır, istemcide
 | `aiUsage/{uid}` | `{ day: "YYYY-MM-DD" (UTC), count }` | `chat` fonksiyonu |
 | `entitlements/{uid}` | `{ isPro: bool, expiresAt?: Timestamp }` | Şimdilik elle; madde 9'da satın alma doğrulaması |
 
-Firestore kuralları bu repoda tutulmuyor (`firebase.json`'da bilerek yok, konsoldaki kurallar ezilmesin diye). Konsoldaki kurallarda bu iki koleksiyon için `allow` olmadığından emin ol. Kurallar eşleşmeyen yolu reddettiği için ek bir şey yazmak gerekmez. Açık olsun diye şu blok eklenebilir:
+Kurallar repoda `firestore.rules` dosyasında tutulur ve `firebase.json`'a bağlıdır. Konsolda elle değiştirme; dosyayı düzenleyip yayınla:
 
-```
-match /aiUsage/{uid} { allow read, write: if false; }
-match /entitlements/{uid} { allow read, write: if false; }
+```bash
+firebase deploy --only firestore:rules
 ```
 
-Admin SDK kuralları atladığı için fonksiyon etkilenmez.
+- `users/{uid}`: yalnızca sahibi okur/yazar.
+- `aiUsage` ve `entitlements`: istemciye tamamen kapalı. Admin SDK kuralları atladığı için fonksiyon etkilenmez.
+
+`firebase deploy` komutunu `--only` olmadan çalıştırmak kuralları da yayınlar. Konsolda dosyada olmayan bir değişiklik yapılırsa ezilir.
 
 ## 6. Test ve yayın
 
@@ -103,12 +125,22 @@ firebase deploy --only functions
 - Gemini yanıt veremezse o mesaj kotadan düşülmez.
 - Pro bilgisi yalnızca `entitlements/{uid}` belgesinden okunur. Madde 9 (satın alma doğrulaması) bitene kadar StoreKit'ten Pro alan kullanıcı sunucuda ücretsiz kota alır. Test için konsoldan bir kullanıcıya elle belge ekle: `isPro: true`, istersen `expiresAt`.
 
-## 8. Kontrol listesi
+## 8. Xcode
 
-- [ ] Blaze planı ve bütçe uyarısı
-- [ ] `GEMINI_API_KEY` gizli değeri (yeni anahtar)
-- [ ] `firebase deploy --only functions` başarılı
-- [ ] Debug jetonu konsolda kayıtlı, simülatörde sohbet yanıt veriyor
+Depo **kökündeki** `Nihongo_app.xcodeproj` açılmalı. `Nihongo_app/Nihongo_app.xcodeproj` eski bir kopya: FirebaseAppCheck ve FirebaseFunctions paketlerini içermez, "Unable to resolve module dependency" hatası verir. Plan madde 18'de silinecek.
+
+## 9. Kontrol listesi
+
+Durum 2026-12-07 itibarıyla (proje `nihongo-app-1d67d`):
+
+- [x] Blaze planı ve bütçe uyarısı
+- [x] `GEMINI_API_KEY` gizli değeri (Default Gemini Project'teki ücretsiz anahtar)
+- [x] Hizmet hesabına "Firebase App Check Token Verifier" rolü
+- [x] `firebase deploy --only functions` başarılı
+- [x] App Attest sağlayıcısı konsolda kayıtlı, simülatör debug jetonu eklendi
+- [x] Uçtan uca test: yanıt geliyor, ücretsiz kota 3'te kesiliyor, `entitlements/{uid}` ile Pro kotası çalışıyor
+- [x] Firestore kuralları: `aiUsage` ve `entitlements` istemciye kapalı
+- [ ] `firestore.rules` dosyasının konsoldakiyle aynı olduğu `firebase deploy --only firestore:rules` ile doğrulandı
 - [ ] Eski Gemini anahtarı iptal edildi, `.local/Secrets.swift.old` silindi
-- [ ] Firestore kurallarında `aiUsage` ve `entitlements` istemciye kapalı
-- [ ] (Ücretli hesaptan sonra) App Attest yeteneği ve konsol kaydı
+- [ ] (Yayından önce) Gemini anahtarı ücretli katmana geçti
+- [ ] (Ücretli hesaptan sonra) App Attest yeteneği uygulamaya eklendi
