@@ -347,5 +347,25 @@ enum L10n {
             : "Progress can't be saved to this device right now. You can keep using the app, but progress from this session won't be saved. Make sure the device has free space, then restart the app."
     }
     static var ok: String { lang == .turkish ? "Tamam" : "OK" }
+
+    // MARK: - AI sohbet hataları
+    static var aiErrorQuotaExceeded: String {
+        lang == .turkish
+            ? "Bugünkü AI mesaj hakkın doldu. Yarın tekrar deneyebilir ya da Pro'ya geçebilirsin."
+            : "You've used today's AI messages. Try again tomorrow or upgrade to Pro."
+    }
+    static var aiErrorUnavailable: String {
+        lang == .turkish
+            ? "AI şu anda yanıt veremiyor. İnternet bağlantını kontrol edip birkaç saniye sonra tekrar dene."
+            : "The AI can't respond right now. Check your connection and try again in a few seconds."
+    }
+    static var aiErrorNotAuthorized: String {
+        lang == .turkish
+            ? "Uygulama doğrulanamadı. Uygulamayı kapatıp açmayı dene; sorun sürerse güncellemeyi kontrol et."
+            : "The app couldn't be verified. Try restarting it; if the problem persists, check for an update."
+    }
+    static var aiErrorUnexpected: String {
+        lang == .turkish ? "Beklenmeyen bir hata oluştu. Lütfen tekrar dene." : "Something went wrong. Please try again."
+    }
 }
 

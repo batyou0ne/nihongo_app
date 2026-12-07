@@ -2,11 +2,14 @@ import SwiftUI
 import SwiftData
 import FirebaseCore
 import FirebaseAuth
+import FirebaseAppCheck
 import GoogleSignIn
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        // App Check sağlayıcısı FirebaseApp.configure()'dan önce ayarlanmalı.
+        AppCheck.setAppCheckProviderFactory(KaimonAppCheckProviderFactory())
         FirebaseApp.configure()
         
         UNUserNotificationCenter.current().delegate = self

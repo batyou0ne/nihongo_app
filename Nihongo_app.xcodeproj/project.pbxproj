@@ -12,6 +12,8 @@
 		4730F906303C85C60074D0BD /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 4730F905303C85C60074D0BD /* FirebaseAuth */; };
 		4730F908303C85C60074D0BD /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 4730F907303C85C60074D0BD /* FirebaseFirestore */; };
 		4730F90D303C88710074D0BD /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4730F90C303C88710074D0BD /* FirebaseCore */; };
+		A1C0F00330A0000100AB0001 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = A1C0F00430A0000100AB0001 /* FirebaseAppCheck */; };
+		A1C0F00130A0000100AB0001 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = A1C0F00230A0000100AB0001 /* FirebaseFunctions */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +38,8 @@
 				4717F5FE303F5C4D007B41F9 /* GoogleSignIn in Frameworks */,
 				4730F90D303C88710074D0BD /* FirebaseCore in Frameworks */,
 				4730F908303C85C60074D0BD /* FirebaseFirestore in Frameworks */,
+				A1C0F00330A0000100AB0001 /* FirebaseAppCheck in Frameworks */,
+				A1C0F00130A0000100AB0001 /* FirebaseFunctions in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +93,8 @@
 				4730F905303C85C60074D0BD /* FirebaseAuth */,
 				4730F907303C85C60074D0BD /* FirebaseFirestore */,
 				4730F90C303C88710074D0BD /* FirebaseCore */,
+				A1C0F00430A0000100AB0001 /* FirebaseAppCheck */,
+				A1C0F00230A0000100AB0001 /* FirebaseFunctions */,
 				4717F5FD303F5C4D007B41F9 /* GoogleSignIn */,
 				4717F5FF303F5C4D007B41F9 /* GoogleSignInSwift */,
 			);
@@ -428,6 +434,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4730F904303C85C60074D0BD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
+		};
+		A1C0F00230A0000100AB0001 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4730F904303C85C60074D0BD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
+		};
+		A1C0F00430A0000100AB0001 /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4730F904303C85C60074D0BD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

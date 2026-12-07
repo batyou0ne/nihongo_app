@@ -34,20 +34,22 @@ final class ChatViewModel {
         lastFailedText = nil
         isTyping = true
         
-        Task {
+        Task { @MainActor in
             do {
-                let aiResponse = try await AIService.shared.sendMessage(userText)
-                await MainActor.run {
-                    self.isTyping = false
-                    FeatureGate.shared.recordAIMessage()
-                    self.messages.append(ChatMessage(text: aiResponse, isUser: false))
-                }
+                let reply = try await AIService.shared.sendMessage(userText)
+                self.isTyping = false
+                // Kota sunucuda düşülür; yerel sayaç sunucunun bildirdiği kalan hakla eşitlenir.
+                FeatureGate.shared.syncAIQuota(remaining: reply.remaining)
+                self.messages.append(ChatMessage(text: reply.text, isUser: false))
             } catch {
-                await MainActor.run {
-                    self.isTyping = false
+                self.isTyping = false
+                if case AIError.quotaExceeded = error {
+                    FeatureGate.shared.syncAIQuota(remaining: 0)
+                } else {
+                    // Hak dolduğunda tekrar denemenin anlamı yok; diğer hatalarda "tekrar dene" sunulur.
                     self.lastFailedText = userText
-                    self.messages.append(ChatMessage(text: error.localizedDescription, isUser: false, isError: true))
                 }
+                self.messages.append(ChatMessage(text: error.localizedDescription, isUser: false, isError: true))
             }
         }
     }
