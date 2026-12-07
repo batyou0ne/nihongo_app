@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Kullanıcı profili: yalnızca sahibi okur ve yazar.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // AI kotası ve Pro hakları yalnızca sunucuda (Admin SDK) yazılır, istemciye kapalı.
+    match /aiUsage/{uid} { allow read, write: if false; }
+    match /entitlements/{uid} { allow read, write: if false; }
+  }
+}
