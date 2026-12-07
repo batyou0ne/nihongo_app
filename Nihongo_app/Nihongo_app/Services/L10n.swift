@@ -367,5 +367,52 @@ enum L10n {
     static var aiErrorUnexpected: String {
         lang == .turkish ? "Beklenmeyen bir hata oluştu. Lütfen tekrar dene." : "Something went wrong. Please try again."
     }
+
+    // MARK: - Açılış
+    static var appName: String { "Kaimon" }
+    static var launchPreparing: String { lang == .turkish ? "Hazırlanıyor…" : "Getting ready…" }
+
+    // MARK: - Hesap geçişinde ilerleme seçimi
+    static var handoffTitle: String {
+        lang == .turkish ? "Hangi ilerlemeyle devam edelim?" : "Which progress should we keep?"
+    }
+    static var handoffMessage: String {
+        lang == .turkish
+            ? "Bu hesapta kayıtlı bir ilerleme var, giriş yapmadan önce bu cihazda da çalışmışsın. Hangisiyle devam edeceğini seç. Seçmediğin ilerleme silinmez, cihazda yedeklenir."
+            : "This account already has saved progress, and you also studied on this device before signing in. Choose which one to continue with. The other one isn't deleted; it's backed up on this device."
+    }
+    static var handoffGuestTitle: String { lang == .turkish ? "Giriş yapmadan önceki" : "Before signing in" }
+    static var handoffAccountTitle: String { lang == .turkish ? "Hesabındaki" : "In your account" }
+    static var handoffKeepGuest: String {
+        lang == .turkish ? "Giriş öncesini kullan" : "Use progress from before signing in"
+    }
+    static var handoffKeepAccount: String { lang == .turkish ? "Hesabımdakini kullan" : "Use my account's progress" }
+    static var handoffWorking: String { lang == .turkish ? "İlerleme hazırlanıyor…" : "Preparing your progress…" }
+
+    static func summaryStudiedItems(_ count: Int) -> String {
+        lang == .turkish ? "\(count) öğe çalışıldı" : "\(count) items studied"
+    }
+    static func summaryLearnedItems(_ count: Int) -> String {
+        lang == .turkish ? "\(count) öğe öğrenildi" : "\(count) items learned"
+    }
+    static func summaryActiveDays(_ count: Int) -> String {
+        lang == .turkish ? "\(count) gün çalışıldı" : count == 1 ? "1 day of study" : "\(count) days of study"
+    }
+    static func summaryXP(_ xp: Int) -> String { "\(xp) XP" }
+    static func summaryLastStudy(_ date: Date) -> String {
+        let locale = Locale(identifier: lang == .turkish ? "tr_TR" : "en_US")
+        let text = date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
+        return lang == .turkish ? "Son çalışma: \(text)" : "Last studied: \(text)"
+    }
+    static var summaryNoLastStudy: String { lang == .turkish ? "Son çalışma tarihi yok" : "No study date yet" }
+
+    // MARK: - Çıkış onayı
+    static var signOutConfirmTitle: String { lang == .turkish ? "Çıkış yapılsın mı?" : "Sign out?" }
+    static var signOutConfirmMessage: String {
+        lang == .turkish
+            ? "İlerlemen bu hesapta kalır; bu cihazda tekrar giriş yaptığında geri gelir. Çıkıştan sonra bu cihazda boş bir misafir profiliyle devam edersin."
+            : "Your progress stays with this account and comes back when you sign in again on this device. After signing out, you'll continue with an empty guest profile."
+    }
+    static var cancel: String { lang == .turkish ? "Vazgeç" : "Cancel" }
 }
 
