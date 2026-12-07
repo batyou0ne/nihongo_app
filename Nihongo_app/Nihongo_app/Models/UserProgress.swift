@@ -44,6 +44,14 @@ enum LearnableItemKind: String, Codable {
     }
 }
 
+// MARK: - SwiftData modelleri (SchemaV1)
+//
+// Bu dosyadaki `@Model` sınıfları `SchemaV1` sürümüne aittir (bkz. Models/Schema/KaimonSchema.swift).
+// Uygulama kodu bunlara `KaimonSchema.swift` içindeki typealias'lar üzerinden erişir.
+// Yayınlanmış bir sürümün modelleri değiştirilmez: değişiklik için yeni bir şema sürümü açılır.
+
+extension SchemaV1 {
+
 /// Tek bir öğrenilebilir öğenin (karakter/kanji) spaced-repetition durumu.
 /// `itemID` alanı JapaneseCharacter.id ya da Kanji.id ile eşleşir.
 /// Zamanlama mantığı SpacedRepetitionService içinde hesaplanır, bu model sadece
@@ -251,6 +259,8 @@ final class UserProgress {
     }
 }
 
+} // extension SchemaV1
+
 // MARK: - JLPT Seviye Modelleri & İlerleme
 
 /// JLPT (Japanese-Language Proficiency Test) seviyeleri (N5 en temel, N1 en ileri).
@@ -330,6 +340,8 @@ enum JLPTLevel: String, CaseIterable, Codable, Comparable, Identifiable {
         }
     }
 }
+
+extension SchemaV1 {
 
 /// Bir kullanıcının JLPT seviyesi bazındaki genel ilerleme, kilit ve sınav durumu.
 /// N5 varsayılan olarak açıktır; N4, N3, N2 ve N1 ise önceki seviye tamamlanana
@@ -425,3 +437,5 @@ final class UserLevelProgress {
         }
     }
 }
+
+} // extension SchemaV1
