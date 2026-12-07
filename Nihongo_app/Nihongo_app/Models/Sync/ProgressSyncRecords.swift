@@ -1,0 +1,126 @@
+import Foundation
+import CryptoKit
+
+// MARK: - Bulut senkronizasyonu kayıtları (plan madde 4)
+//
+// Cihazdaki SwiftData modellerinin Firestore'daki karşılıkları. Kayıtlar platformdan
+// bağımsızdır (Android de aynı belgeleri okuyup yazacak): yalnızca metin, sayı, tarih,
+// dizi ve sözlük alanları kullanılır; Swift'e özgü kodlama (ör. JSON metni) yoktur.
+//
+// Firestore yolu: `users/{uid}/{koleksiyon}/{belgeKimliği}`
+//
+// | Koleksiyon | Model                  | Belge kimliği                      |
+// |------------|------------------------|------------------------------------|
+// | items      | LearningItemProgress   | SHA-256(itemID), küçük harf hex     |
+// | sessions   | LearningSessionState   | SHA-256(moduleType), küçük harf hex |
+// | daily      | DailyActivity          | "yyyy-MM-dd"                        |
+// | levels     | UserLevelProgress      | "N5" … "N1"                         |
+// | meta       | UserProgress           | "summary"                           |
+//
+// Öğe kimlikleri `/` içerebildiği için (ör. kelime anlamı "ben/kendim") belge kimliği
+// olarak doğrudan kullanılamaz; özeti alınır, asıl kimlik belgenin içinde saklanır.
+
+/// Senkronize edilen Firestore koleksiyonları.
+enum SyncCollection: String, CaseIterable, Sendable {
+    case items
+    case sessions
+    case daily
+    case levels
+    case meta
+
+    /// `users/{uid}/{koleksiyon}`
+    nonisolated func path(uid: String) -> String {
+        "users/\(uid)/\(rawValue)"
+    }
+}
+
+/// Firestore belge kimlikleri.
+enum SyncDocumentID {
+    /// `UserProgress` tek kayıt olduğu için sabit kimlik.
+    nonisolated static let summary = "summary"
+
+    /// Serbest metin kimlikler (öğe, modül) için güvenli belge kimliği.
+    nonisolated static func hashed(_ rawID: String) -> String {
+        SHA256.hash(data: Data(rawID.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Belgelerin kayıt biçimi sürümü. Alan anlamı değişirse artırılır; okuyan taraf
+/// tanımadığı (daha yeni) sürümdeki belgeyi değiştirmeden bırakır.
+enum SyncRecordFormat {
+    nonisolated static let current = 1
+}
+
+// MARK: - Kayıtlar
+
+/// `LearningItemProgress` karşılığı.
+struct ItemProgressRecord: Codable, Equatable, Sendable {
+    var itemID: String
+    /// `LearnableItemKind.rawValue`
+    var kind: String
+    var easeFactor: Double
+    var intervalDays: Int
+    var repetitionCount: Int
+    var dueDate: Date
+    var lastReviewedDate: Date?
+    var isLearned: Bool
+    var needsReview: Bool
+    /// Kaydın en son değiştirildiği an (değişikliği yapan cihazın saatiyle).
+    var updatedAt: Date
+    var format: Int = SyncRecordFormat.current
+}
+
+/// `LearningSessionState` karşılığı ("Kaldığın yer" başka cihazda da görünsün diye).
+struct SessionStateRecord: Codable, Equatable, Sendable {
+    var moduleType: String
+    var remainingItemIDs: [String]
+    var wrongItemIDs: [String]
+    var isCompleted: Bool
+    var currentCardID: String?
+    var totalAnswerCount: Int
+    var wrongAnswerCounts: [String: Int]
+    var lastOpenedAt: Date
+    var updatedAt: Date
+    var format: Int = SyncRecordFormat.current
+}
+
+/// `DailyActivity` karşılığı.
+struct DailyActivityRecord: Codable, Equatable, Sendable {
+    /// "yyyy-MM-dd" (cihazın yerel gününe göre).
+    var dateString: String
+    var xpEarned: Int
+    var itemsReviewed: Int
+    var timeSpentSeconds: Int
+    var updatedAt: Date
+    var format: Int = SyncRecordFormat.current
+}
+
+/// `UserProgress` karşılığı (seri, XP).
+struct UserSummaryRecord: Codable, Equatable, Sendable {
+    var currentStreak: Int
+    var longestStreak: Int
+    var lastStudyDate: Date?
+    var totalItemsLearned: Int
+    var totalXP: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var format: Int = SyncRecordFormat.current
+}
+
+/// `UserLevelProgress` karşılığı.
+struct LevelProgressRecord: Codable, Equatable, Sendable {
+    /// "N5" … "N1"
+    var level: String
+    var isUnlocked: Bool
+    var isCompleted: Bool
+    var hasPassedGatewayExam: Bool
+    var gatewayExamScore: Double?
+    var gatewayExamDate: Date?
+    var isSkippedViaPlacement: Bool
+    /// Modül → tamamlanan bölüm indeksleri. Cihazda JSON metni olarak duran
+    /// `completedPartsJSON` burada sözlük olarak tutulur.
+    var completedParts: [String: [Int]]
+    var lastUpdated: Date
+    var updatedAt: Date
+    var format: Int = SyncRecordFormat.current
+}
