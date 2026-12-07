@@ -13,13 +13,15 @@ import SwiftData
 enum SchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
+    /// Adlar bilerek `SchemaV1.` ile yazıldı: dosyanın altındaki typealias'lar ileride
+    /// yeni sürümü gösterdiğinde bu liste yine V1 modellerini göstermeli.
     static var models: [any PersistentModel.Type] {
         [
-            LearningItemProgress.self,
-            LearningSessionState.self,
-            DailyActivity.self,
-            UserProgress.self,
-            UserLevelProgress.self
+            SchemaV1.LearningItemProgress.self,
+            SchemaV1.LearningSessionState.self,
+            SchemaV1.DailyActivity.self,
+            SchemaV1.UserProgress.self,
+            SchemaV1.UserLevelProgress.self
         ]
     }
 }
