@@ -331,5 +331,21 @@ enum L10n {
         return (trial ? "Your plan starts automatically when the free trial ends. " : "")
             + "Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Payment is charged to your Apple ID; manage in Settings > Apple ID > Subscriptions."
     }
+
+    // MARK: - Veritabanı kurtarma
+    static var storeRecoveryTitle: String {
+        lang == .turkish ? "İlerleme kaydı açılamadı" : "Couldn't open your progress"
+    }
+    static var storeRecoveryResetMessage: String {
+        lang == .turkish
+            ? "Bu cihazdaki ilerleme kaydın okunamadı. Uygulamanın çalışmaya devam etmesi için yeni bir kayıt başlatıldı. Eski kayıt silinmedi, cihazda yedeklendi."
+            : "Your progress on this device couldn't be read. A new record was started so the app can keep working. The old record wasn't deleted; it was backed up on this device."
+    }
+    static var storeRecoveryInMemoryMessage: String {
+        lang == .turkish
+            ? "İlerleme kaydı şu anda cihaza yazılamıyor. Uygulamayı kullanabilirsin ama bu oturumdaki ilerleme kaydedilmeyecek. Cihazda boş alan olduğundan emin olup uygulamayı yeniden başlat."
+            : "Progress can't be saved to this device right now. You can keep using the app, but progress from this session won't be saved. Make sure the device has free space, then restart the app."
+    }
+    static var ok: String { lang == .turkish ? "Tamam" : "OK" }
 }
 
