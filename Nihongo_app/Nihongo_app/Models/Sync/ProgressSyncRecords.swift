@@ -51,10 +51,22 @@ enum SyncRecordFormat {
     nonisolated static let current = 1
 }
 
+/// Bütün senkronizasyon kayıtlarının ortak yüzü; eşitleme servisi kayıt türünden
+/// bağımsız çalışsın diye.
+protocol SyncRecord: Codable, Equatable, Sendable {
+    nonisolated static var collection: SyncCollection { get }
+    /// Firestore belge kimliği.
+    nonisolated var documentID: String { get }
+    nonisolated var format: Int { get }
+    nonisolated var updatedAt: Date { get }
+    /// İki kaydı `ProgressMerge` kurallarıyla birleştirir.
+    nonisolated static func merged(_ a: Self, _ b: Self) -> Self
+}
+
 // MARK: - Kayıtlar
 
 /// `LearningItemProgress` karşılığı.
-struct ItemProgressRecord: Codable, Equatable, Sendable {
+nonisolated struct ItemProgressRecord: Codable, Equatable, Sendable {
     var itemID: String
     /// `LearnableItemKind.rawValue`
     var kind: String
@@ -71,7 +83,7 @@ struct ItemProgressRecord: Codable, Equatable, Sendable {
 }
 
 /// `LearningSessionState` karşılığı ("Kaldığın yer" başka cihazda da görünsün diye).
-struct SessionStateRecord: Codable, Equatable, Sendable {
+nonisolated struct SessionStateRecord: Codable, Equatable, Sendable {
     var moduleType: String
     var remainingItemIDs: [String]
     var wrongItemIDs: [String]
@@ -85,7 +97,7 @@ struct SessionStateRecord: Codable, Equatable, Sendable {
 }
 
 /// `DailyActivity` karşılığı.
-struct DailyActivityRecord: Codable, Equatable, Sendable {
+nonisolated struct DailyActivityRecord: Codable, Equatable, Sendable {
     /// "yyyy-MM-dd" (cihazın yerel gününe göre).
     var dateString: String
     var xpEarned: Int
@@ -96,7 +108,7 @@ struct DailyActivityRecord: Codable, Equatable, Sendable {
 }
 
 /// `UserProgress` karşılığı (seri, XP).
-struct UserSummaryRecord: Codable, Equatable, Sendable {
+nonisolated struct UserSummaryRecord: Codable, Equatable, Sendable {
     var currentStreak: Int
     var longestStreak: Int
     var lastStudyDate: Date?
@@ -108,7 +120,7 @@ struct UserSummaryRecord: Codable, Equatable, Sendable {
 }
 
 /// `UserLevelProgress` karşılığı.
-struct LevelProgressRecord: Codable, Equatable, Sendable {
+nonisolated struct LevelProgressRecord: Codable, Equatable, Sendable {
     /// "N5" … "N1"
     var level: String
     var isUnlocked: Bool
@@ -123,4 +135,36 @@ struct LevelProgressRecord: Codable, Equatable, Sendable {
     var lastUpdated: Date
     var updatedAt: Date
     var format: Int = SyncRecordFormat.current
+}
+
+// MARK: - SyncRecord uyumu
+
+extension ItemProgressRecord: SyncRecord {
+    nonisolated static var collection: SyncCollection { .items }
+    nonisolated var documentID: String { SyncDocumentID.hashed(itemID) }
+    nonisolated static func merged(_ a: Self, _ b: Self) -> Self { ProgressMerge.merge(a, b) }
+}
+
+extension SessionStateRecord: SyncRecord {
+    nonisolated static var collection: SyncCollection { .sessions }
+    nonisolated var documentID: String { SyncDocumentID.hashed(moduleType) }
+    nonisolated static func merged(_ a: Self, _ b: Self) -> Self { ProgressMerge.merge(a, b) }
+}
+
+extension DailyActivityRecord: SyncRecord {
+    nonisolated static var collection: SyncCollection { .daily }
+    nonisolated var documentID: String { dateString }
+    nonisolated static func merged(_ a: Self, _ b: Self) -> Self { ProgressMerge.merge(a, b) }
+}
+
+extension UserSummaryRecord: SyncRecord {
+    nonisolated static var collection: SyncCollection { .meta }
+    nonisolated var documentID: String { SyncDocumentID.summary }
+    nonisolated static func merged(_ a: Self, _ b: Self) -> Self { ProgressMerge.merge(a, b) }
+}
+
+extension LevelProgressRecord: SyncRecord {
+    nonisolated static var collection: SyncCollection { .levels }
+    nonisolated var documentID: String { level }
+    nonisolated static func merged(_ a: Self, _ b: Self) -> Self { ProgressMerge.merge(a, b) }
 }

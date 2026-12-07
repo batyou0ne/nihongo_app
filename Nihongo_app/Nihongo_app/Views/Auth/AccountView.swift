@@ -7,6 +7,7 @@ import FirebaseAuth
 struct AccountView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isSignOutConfirmationPresented = false
+    @State private var isSigningOut = false
 
     @State private var isDailyReminderEnabled: Bool = UserDefaults.standard.bool(forKey: "isDailyReminderEnabled")
     @State private var reminderTime: Date = {
@@ -74,7 +75,12 @@ struct AccountView: View {
             Text(L10n.accountSyncInfo)
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryInk)
-                .padding(.bottom, 16)
+                .padding(.bottom, 12)
+
+            SyncStatusRow(status: ProgressSyncService.shared.status) {
+                ProgressSyncService.shared.requestSync()
+            }
+            .padding(.bottom, 24)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.languageSettingsTitle)
@@ -129,9 +135,13 @@ struct AccountView: View {
                 isSignOutConfirmationPresented = true
             }
             .buttonStyle(PrimaryButtonStyle())
+            .disabled(isSigningOut)
             .alert(L10n.signOutConfirmTitle, isPresented: $isSignOutConfirmationPresented) {
                 Button(L10n.signOutButton, role: .destructive) {
+                    isSigningOut = true
                     Task {
+                        // Çıkıştan sonra bu hesaba yazılamaz; bekleyen ilerleme önce gönderilir.
+                        await ProgressSyncService.shared.flushBeforeSignOut()
                         AuthService.shared.signOut()
                         UserProfileService.shared.clear()
                         dismiss()

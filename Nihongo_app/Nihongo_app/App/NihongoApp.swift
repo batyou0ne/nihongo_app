@@ -33,6 +33,7 @@ struct NihongoApp: App {
     @State private var containerAccountUID: String?
     /// Veritabanı açılırken kurtarma yoluna girildiyse kullanıcıya gösterilecek durum.
     @State private var storeRecovery: ModelContainerFactory.Recovery?
+    @Environment(\.scenePhase) private var scenePhase
 
     private var auth: AuthService { .shared }
 
@@ -56,6 +57,11 @@ struct NihongoApp: App {
             .onChange(of: AccountState(isResolved: auth.isResolved, uid: auth.accountUID), initial: true) { _, state in
                 guard state.isResolved else { return }
                 loadModelContainer(forAccount: state.uid)
+            }
+            // Öne gelince buluttaki değişiklikleri al; arka plana geçerken bekleyenleri gönder.
+            .onChange(of: scenePhase) { _, phase in
+                guard containerAccountUID != nil, phase != .inactive else { return }
+                ProgressSyncService.shared.requestSync()
             }
             .onOpenURL { url in
                 // Google giriş akışının OAuth geri dönüşü (URL şeması).
@@ -84,6 +90,7 @@ struct NihongoApp: App {
         guard modelContainer == nil || uid != containerAccountUID else { return }
         containerAccountUID = uid
         guard let uid else {
+            ProgressSyncService.shared.stop()
             modelContainer = ModelContainerFactory.makeBrowsingContainer()
             return
         }
@@ -91,6 +98,18 @@ struct NihongoApp: App {
         modelContainer = result.container
         if let recovery = result.recovery {
             storeRecovery = recovery
+        }
+        // Yalnızca bellek içi kurtarma veritabanı açıldıysa eşitleme yapılmaz:
+        // geçmişi kalıcı olmadığı için her açılışta boş bir veritabanı buluta yazılmaya çalışılırdı.
+        if result.recovery == .inMemoryOnly {
+            ProgressSyncService.shared.stop()
+        } else {
+            // Dosya sıfırlandıysa eski eşitleme durumu geçersizdir; ilerleme buluttan baştan çekilir.
+            ProgressSyncService.shared.start(
+                container: result.container,
+                uid: uid,
+                isFreshStore: result.recovery != nil
+            )
         }
     }
 }
