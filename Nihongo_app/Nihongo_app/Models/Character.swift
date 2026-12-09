@@ -2,7 +2,7 @@ import Foundation
 
 /// Bir öğrenme modülünün türü. HomeView'daki kart renklerini ve
 /// LearningViewModel'in hangi JSON dosyasını yükleyeceğini belirler.
-enum CharacterType: String, Codable, CaseIterable {
+nonisolated enum CharacterType: String, Codable, CaseIterable {
     case hiragana
     case katakana
 
@@ -15,7 +15,7 @@ enum CharacterType: String, Codable, CaseIterable {
 }
 
 /// Bir karakterin (hece) geçtiği örnek bir kelime. Kart çevrildiğinde gösterilir.
-struct ExampleWord: Codable, Hashable {
+nonisolated struct ExampleWord: Codable, Hashable {
     let hiragana: String
     let romaji: String
     let turkishMeaning: String
@@ -24,7 +24,7 @@ struct ExampleWord: Codable, Hashable {
 /// HiraganaData.json / KatakanaData.json içindeki tek bir karakter kaydı.
 /// Statik içerik olduğu için SwiftData modeli değil, sade bir Codable struct'tır —
 /// öğrenme ilerlemesi ayrı olarak `LearningItemProgress` (bkz. UserProgress.swift) ile takip edilir.
-struct JapaneseCharacter: Codable, Identifiable, Hashable {
+nonisolated struct JapaneseCharacter: Codable, Identifiable, Hashable {
     var id: String { character }
 
     let character: String

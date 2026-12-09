@@ -3,7 +3,7 @@ import Foundation
 /// N5 gramer konusunun ait olduğu kategori. GrammarPartSelectionView bu alana göre
 /// bölümler ("Edatlar", "Fiiller"...) oluşturur; içerik olarak jlptsensei ve
 /// mlcjapanese N5 listeleri temel alındı.
-enum GrammarCategory: String, Codable, CaseIterable {
+nonisolated enum GrammarCategory: String, Codable, CaseIterable {
     case particle       // edatlar: は, を, で, に, も, の...
     case verb           // fiil çekimleri: ます, てください, ています, たい...
     case adjective      // い / な sıfatları
@@ -29,7 +29,7 @@ enum GrammarCategory: String, Codable, CaseIterable {
 /// Bir gramer konusuna ait örnek cümle. Ders ekranında dört satır olarak gösterilir:
 /// Japonca (büyük) · hiragana okunuşu (küçük/gri altyazı) · romaji · Türkçe.
 /// `hiragana` yalnızca kanji içeren cümlelerde doludur (saf kana cümlelerde gereksiz).
-struct GrammarExample: Codable, Hashable {
+nonisolated struct GrammarExample: Codable, Hashable {
     let japanese: String
     let hiragana: String?
     let romaji: String
@@ -37,7 +37,7 @@ struct GrammarExample: Codable, Hashable {
 }
 
 /// Pratik sorusunun tipi. Frontend her tipi farklı render eder (bkz. GrammarPracticeView).
-enum GrammarQuestionKind: String, Codable {
+nonisolated enum GrammarQuestionKind: String, Codable {
     case fillBlank          // cümledeki ＿＿ yerine doğru şıkkı seç (özellikle edatlar)
     case wordOrder          // karışık kelime kartlarını doğru sıraya diz
     case multipleChoice     // anlam / formül / kullanım sorusu, 4 şık
@@ -47,7 +47,7 @@ enum GrammarQuestionKind: String, Codable {
 /// `kind`'a göre değişir:
 /// - fillBlank / multipleChoice: `choices` (şıklar) + `answer` (doğru şık)
 /// - wordOrder: `choices` (karışık parçalar) + `answerTokens` (doğru sıra) + `answer` (birleştirilmiş doğru cümle, geri bildirimde gösterilir)
-struct GrammarQuestion: Codable, Hashable {
+nonisolated struct GrammarQuestion: Codable, Hashable {
     let kind: GrammarQuestionKind
 
     /// fillBlank'te ＿＿ içeren cümle; wordOrder'da hedefi tarif eden metin;
@@ -95,7 +95,7 @@ struct GrammarQuestion: Codable, Hashable {
 /// SwiftData modeli değil sade bir Codable struct'tır — spaced-repetition ilerlemesi
 /// diğer modüllerle aynı `LearningItemProgress` tablosunda `itemKind == .grammar`
 /// olarak, `itemID == GrammarPoint.id` ile takip edilir.
-struct GrammarPoint: Codable, Identifiable, Hashable {
+nonisolated struct GrammarPoint: Codable, Identifiable, Hashable {
     var id: String { key }
 
     let key: String              // benzersiz, sabit anahtar — ör. "wa_b_desu"
@@ -111,7 +111,7 @@ struct GrammarPoint: Codable, Identifiable, Hashable {
 }
 
 /// N5GrammarSyllabus.json içindeki ünite yapısını temsil eder.
-struct GrammarUnit: Codable, Identifiable {
+nonisolated struct GrammarUnit: Codable, Identifiable {
     let id: Int
     let title: String
     let description: String
