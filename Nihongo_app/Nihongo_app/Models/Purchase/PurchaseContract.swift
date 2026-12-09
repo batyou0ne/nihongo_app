@@ -72,3 +72,17 @@ nonisolated enum PurchaseAccountToken {
                            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
     }
 }
+
+/// Satın almanın sunucuda doğrulanma durumu. Ödeme ekranı bu değeri gösterir
+/// (`PurchaseVerificationStatusView`); Faz 3'te `SubscriptionManager` üretir.
+nonisolated enum PurchaseVerificationState: Equatable, Sendable {
+    /// Doğrulanacak bir şey yok ya da henüz başlamadı.
+    case idle
+    /// İşlemler sunucuya gönderildi, yanıt bekleniyor.
+    case verifying
+    /// Sunucu Pro kararını kaydetti.
+    case verified
+    /// Doğrulanamadı. StoreKit Pro dediyse uygulama Pro kalır; yalnızca sunucu
+    /// tarafı (ör. AI kotası) güncellenmemiştir ve tekrar denenebilir.
+    case failed
+}

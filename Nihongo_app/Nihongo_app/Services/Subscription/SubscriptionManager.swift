@@ -1,6 +1,7 @@
 import Foundation
 import StoreKit
 import Observation
+import os
 
 enum PurchaseOutcome {
     case success
@@ -38,6 +39,7 @@ final class SubscriptionManager {
     }
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored private let logger = Logger(subsystem: "com.batuhankeskn0.Nihongo-app", category: "Subscription")
 
     private init() {
         updatesTask = listenForTransactions()
@@ -57,11 +59,13 @@ final class SubscriptionManager {
             products = fetched.sorted {
                 (SubscriptionPlan(rawValue: $0.id)?.sortOrder ?? 99) < (SubscriptionPlan(rawValue: $1.id)?.sortOrder ?? 99)
             }
+            // Ürün yoksa ödeme ekranı bunu kendi "planlar yüklenemedi" alanında gösterir;
+            // ayrıca `lastError` yazılmaz, yoksa aynı mesaj iki kez görünür.
             if products.isEmpty {
-                lastError = "Ürünler şu an yüklenemedi."
+                logger.error("StoreKit ürün döndürmedi")
             }
         } catch {
-            lastError = "Ürünler yüklenemedi: \(error.localizedDescription)"
+            logger.error("Ürünler yüklenemedi: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -92,7 +96,8 @@ final class SubscriptionManager {
                 return .cancelled
             }
         } catch {
-            lastError = "Satın alma başarısız: \(error.localizedDescription)"
+            logger.error("Satın alma başarısız: \(String(describing: error), privacy: .public)")
+            lastError = L10n.storePurchaseFailed
             return .cancelled
         }
     }
@@ -103,7 +108,8 @@ final class SubscriptionManager {
         do {
             try await AppStore.sync()
         } catch {
-            lastError = "Geri yükleme başarısız: \(error.localizedDescription)"
+            logger.error("Geri yükleme başarısız: \(String(describing: error), privacy: .public)")
+            lastError = L10n.storeRestoreFailed
         }
         await refresh()
     }

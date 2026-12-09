@@ -301,8 +301,12 @@ enum L10n {
     static var paywallBenefitExams: String { lang == .turkish ? "Sınırsız JLPT deneme sınavı" : "Unlimited JLPT practice exams" }
     static var paywallBenefitNoAds: String { lang == .turkish ? "Reklamsız, kesintisiz çalışma" : "Ad-free, uninterrupted study" }
     static var proUnlockHint: String { lang == .turkish ? "Pro ile aç" : "Unlock with Pro" }
-    static func aiQuotaRemaining(_ count: Int) -> String {
-        lang == .turkish ? "Bugün \(count) ücretsiz mesaj hakkın kaldı" : "\(count) free messages left today"
+    /// Kalan AI mesaj hakkı. Sunucu günlük sınırı bildirdiyse "3/5" biçiminde gösterilir.
+    static func aiQuotaRemaining(_ count: Int, of limit: Int? = nil) -> String {
+        if let limit {
+            return lang == .turkish ? "Bugün \(count)/\(limit) ücretsiz mesaj hakkın kaldı" : "\(count) of \(limit) free messages left today"
+        }
+        return lang == .turkish ? "Bugün \(count) ücretsiz mesaj hakkın kaldı" : "\(count) free messages left today"
     }
     static var aiQuotaExhausted: String {
         lang == .turkish ? "Günlük ücretsiz mesaj hakkın bitti. Sınırsız sohbet için Pro'ya geç." : "You've used today's free messages. Go Pro for unlimited chat."
@@ -324,6 +328,24 @@ enum L10n {
     static var termsOfUse: String { lang == .turkish ? "Kullanım Koşulları" : "Terms of Use" }
     static var privacyPolicy: String { lang == .turkish ? "Gizlilik Politikası" : "Privacy Policy" }
     static var productsUnavailable: String { lang == .turkish ? "Planlar şu an yüklenemedi." : "Plans couldn't be loaded right now." }
+    // MARK: Satın alma doğrulaması / StoreKit hataları
+    static var purchaseVerifying: String {
+        lang == .turkish ? "Satın alman hesabına bağlanıyor…" : "Linking your purchase to your account…"
+    }
+    static var purchaseVerified: String {
+        lang == .turkish ? "Pro hesabına bağlandı." : "Pro is linked to your account."
+    }
+    static var purchaseVerifyFailed: String {
+        lang == .turkish
+            ? "Satın alman hesabına bağlanamadı. Pro özelliklerin açık; AI hakların için bağlantını kontrol edip tekrar dene."
+            : "Couldn't link your purchase to your account. Pro features are on; check your connection and try again for AI limits."
+    }
+    static var storePurchaseFailed: String {
+        lang == .turkish ? "Satın alma tamamlanamadı. Ücret alınmadı; tekrar deneyebilirsin." : "The purchase didn't go through. You weren't charged; you can try again."
+    }
+    static var storeRestoreFailed: String {
+        lang == .turkish ? "Satın almalar geri yüklenemedi. Bağlantını kontrol edip tekrar dene." : "Couldn't restore purchases. Check your connection and try again."
+    }
     static var retry: String { lang == .turkish ? "Tekrar Dene" : "Try Again" }
     static var purchasePending: String { lang == .turkish ? "Satın alma onay bekliyor." : "Purchase is awaiting approval." }
     static var proActiveTitle: String { lang == .turkish ? "Pro aktif" : "Pro is active" }

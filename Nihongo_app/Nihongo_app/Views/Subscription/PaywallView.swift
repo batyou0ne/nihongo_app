@@ -18,6 +18,11 @@ struct PaywallView: View {
     @State private var infoMessage: String?
     @State private var showManageSubscriptions = false
 
+    /// Satın almanın sunucuda hesaba bağlanma durumu. Faz 3'te `SubscriptionManager`'a bağlanacak;
+    /// o zamana kadar varsayılan `.idle` (hiçbir şey gösterilmez).
+    var verificationState: PurchaseVerificationState = .idle
+    var onRetryVerification: () -> Void = {}
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Theme.paper.ignoresSafeArea()
@@ -74,6 +79,8 @@ struct PaywallView: View {
                 }
                 purchaseButton
             }
+
+            PurchaseVerificationStatusView(state: verificationState, onRetry: onRetryVerification)
 
             if let message = infoMessage ?? subscription.lastError {
                 Text(message)
@@ -303,6 +310,9 @@ struct PaywallView: View {
                 .font(.body)
                 .foregroundStyle(Theme.secondaryInk)
                 .multilineTextAlignment(.center)
+
+            // Satın alma yeni yapıldıysa sunucuya bağlanma durumu burada görünür.
+            PurchaseVerificationStatusView(state: verificationState, onRetry: onRetryVerification)
 
             if case .pro(let plan, let expiresAt) = subscription.entitlement {
                 VStack(spacing: 4) {
