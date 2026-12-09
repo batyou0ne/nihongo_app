@@ -16,6 +16,13 @@ enum Theme {
     /// İkincil metinler.
     static let secondaryInk = Color(uiColor: .secondaryLabel)
 
+    /// Doğru cevap. Üzerine beyaz yazı okunacak kadar koyu (kontrast ≥ 4.5:1).
+    static let success = Color(red: 0.09, green: 0.50, blue: 0.27)
+
+    /// Yanlış cevap. Marka vermilyonundan ayırt edilsin diye daha koyu, mora çalan kırmızı;
+    /// renk tek başına anlam taşımaz, yanında her zaman ✕ simgesi bulunur.
+    static let error = Color(red: 0.70, green: 0.09, blue: 0.24)
+
     /// Büyük başlıklar için kalın (bold) ve yuvarlak kesim.
     static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .bold, design: .rounded)

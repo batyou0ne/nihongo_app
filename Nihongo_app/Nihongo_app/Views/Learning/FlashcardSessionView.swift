@@ -429,18 +429,33 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
             .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
         }
         .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
-        .frame(height: 220)
+        // İki yüz aynı ZStack'te: yükseklik uzun olan yüze göre belirlenir, çevirince değişmez.
     }
 
+    /// En az 220 pt; içerik (ör. arka yüzdeki örnek kelimeler) sığmazsa büyür, ama boş alanı doldurmaz.
     private func cardFace<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        Rectangle()
-            .fill(Theme.paper)
+        content()
+            .padding()
+            .frame(maxWidth: .infinity, minHeight: 220)
+            .background(Rectangle().fill(Theme.paper))
             .overlay(Rectangle().strokeBorder(Theme.accent, lineWidth: 2))
-            .overlay(content().padding())
     }
 
     private func exampleWordsView(_ item: Item) -> some View {
         VStack(spacing: 10) {
+            // Sorulan karakter/kelime cevapla birlikte görünür kalır.
+            if itemKind == .hiraganaCharacter || itemKind == .katakanaCharacter {
+                Text(item.prompt)
+                    .font(Theme.display(48))
+                    .foregroundStyle(Theme.ink)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+            } else {
+                FuriganaText(text: item.prompt, font: Theme.display(32), color: Theme.ink)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+            }
+
             Text(item.flipRecap)
                 .font(Theme.heading(17))
                 .foregroundStyle(Theme.accent)
@@ -483,7 +498,7 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
     }
 
     private func optionButton(_ option: String, vm: QuizViewModel<Item>) -> some View {
-        let isSelected = vm.selectedAnswer == option
+        let state = optionState(option, vm: vm)
 
         return Button {
             guard vm.selectedAnswer == nil, let item = vm.currentQuestion else { return }
@@ -515,24 +530,77 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
                 }
             }
         } label: {
-            Text(option)
-                .font(.system(size: 17, weight: .bold))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity)
-                .frame(height: 68) // Metin kaç satır olursa olsun tüm şıklar aynı boyutta.
-                .background(optionColor(isSelected: isSelected, vm: vm))
-                .foregroundStyle(isSelected ? .white : Theme.ink)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+            HStack(spacing: 6) {
+                if let symbol = state.symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 15, weight: .heavy))
+                        .accessibilityHidden(true)
+                }
+                Text(option)
+                    .font(.system(size: 17, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity)
+            .frame(height: 68) // Metin kaç satır olursa olsun tüm şıklar aynı boyutta.
+            .background(state.background)
+            .foregroundStyle(state.foreground)
+            .overlay(Rectangle().strokeBorder(state.border, lineWidth: 2))
+            .opacity(state == .dimmed ? 0.45 : 1)
         }
         .disabled(vm.selectedAnswer != nil)
+        .accessibilityValue(state.accessibilityValue)
     }
 
-    private func optionColor(isSelected: Bool, vm: QuizViewModel<Item>) -> Color {
-        guard isSelected else { return Theme.paper }
-        return vm.isAnswerCorrect == true ? .green : Theme.accent
+    /// Cevaptan sonra her şıkkın görünümü: doğru şık her zaman işaretlenir, yanlış
+    /// seçilen ayrıca gösterilir, diğerleri soluklaşır.
+    private enum OptionState: Equatable {
+        case idle, correct, wrong, dimmed
+
+        var background: Color {
+            switch self {
+            case .correct: Theme.success
+            case .wrong: Theme.error
+            case .idle, .dimmed: Theme.paper
+            }
+        }
+        var foreground: Color {
+            switch self {
+            case .correct, .wrong: .white
+            case .idle, .dimmed: Theme.ink
+            }
+        }
+        var border: Color {
+            switch self {
+            case .correct: Theme.success
+            case .wrong: Theme.error
+            case .idle, .dimmed: Theme.ink
+            }
+        }
+        var symbol: String? {
+            switch self {
+            case .correct: "checkmark"
+            case .wrong: "xmark"
+            case .idle, .dimmed: nil
+            }
+        }
+        var accessibilityValue: String {
+            switch self {
+            case .correct: L10n.answerCorrectA11y
+            case .wrong: L10n.answerWrongA11y
+            case .idle, .dimmed: ""
+            }
+        }
+    }
+
+    private func optionState(_ option: String, vm: QuizViewModel<Item>) -> OptionState {
+        guard let selected = vm.selectedAnswer, let item = vm.currentQuestion else { return .idle }
+        let correctAnswer = vm.currentQuestionModeIsAlternate ? (item.alternateAnswer ?? item.correctAnswer) : item.correctAnswer
+        if option == correctAnswer { return .correct }
+        if option == selected { return .wrong }
+        return .dimmed
     }
 
     private func advanceToNext(_ vm: QuizViewModel<Item>) {

@@ -20,8 +20,9 @@ struct HomeView: View {
     @State private var showSignIn = false
     @State private var showChat = false
     @State private var showPaywall = false
+    /// "Devam et" ile açılan oturum. `fullScreenCover(item:)` hedefi doğrudan alır;
+    /// ayrı bir Bool ile açınca içerik eski (boş) hedefi okuyup beyaz ekran gösterebiliyordu.
     @State private var selectedResumeTarget: ResumeTarget?
-    @State private var isShowingResumeTarget = false
     /// İçerik JSON'larından üretilir; body içinde dosya okumamak için oturumlar değişince
     /// `.task(id:)` ile hesaplanır.
     @State private var resume: ResumeTarget?
@@ -77,11 +78,9 @@ struct HomeView: View {
                     }
                 }
             }
-            .fullScreenCover(isPresented: $isShowingResumeTarget) {
-                if let target = selectedResumeTarget {
-                    NavigationStack {
-                        resumeDestination(target)
-                    }
+            .fullScreenCover(item: $selectedResumeTarget) { target in
+                NavigationStack {
+                    resumeDestination(target)
                 }
             }
             .sheet(isPresented: $showPaywall) {
@@ -159,7 +158,6 @@ struct HomeView: View {
     private func resumeCard(_ target: ResumeTarget) -> some View {
         Button {
             selectedResumeTarget = target
-            isShowingResumeTarget = true
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 Text(L10n.resumeLabel)
@@ -323,7 +321,9 @@ struct HomeView: View {
 /// (ör. "vocab_N5_part3") ayrıştırılıp hem okunabilir başlığa hem de açılacak ekrana çevrilir.
 /// Gramer modülü LearningSessionState kullanmadığı için burada yer almaz; "Tekrar Çalış"
 /// oturumları (review_*) da kasten dışarıda bırakıldı — onların kendi girişi var.
-struct ResumeTarget: Hashable {
+struct ResumeTarget: Hashable, Identifiable {
+    var id: String { sessionKey }
+
     enum Module: Hashable {
         case hiragana
         case katakana

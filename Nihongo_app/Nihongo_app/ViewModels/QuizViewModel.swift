@@ -53,7 +53,16 @@ extension FlashcardItem {
 }
 
 extension JapaneseCharacter: FlashcardItem {
-    var flipRecap: String { "\(character) = \(romaji) · \(turkishPronunciation)" }
+    /// Türkçe okunuş yalnızca romajiden farklıysa (ör. "shi" / "şi") ve etiketiyle eklenir;
+    /// aynıysa "こ = ko · ko" gibi tekrar oluşmaz.
+    var flipRecap: String {
+        let base = "\(character) = \(romaji)"
+        let turkish = turkishPronunciation.trimmingCharacters(in: .whitespaces)
+        guard !turkish.isEmpty,
+              turkish.compare(romaji, options: [.caseInsensitive, .diacriticInsensitive]) != .orderedSame
+        else { return base }
+        return "\(base) · \(L10n.turkishReading(turkish))"
+    }
 }
 
 extension Kanji: FlashcardItem {
