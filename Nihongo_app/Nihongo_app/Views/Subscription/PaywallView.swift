@@ -17,6 +17,18 @@ struct PaywallView: View {
     @State private var trialEligible = false
     @State private var infoMessage: String?
     @State private var showManageSubscriptions = false
+    @State private var isSignInPresented = false
+    @State private var auth = AuthService.shared
+
+    /// Satın alma ve geri yükleme yalnızca giriş yapılmışken yapılır (Pro hesaba bağlıdır).
+    private var hasAccount: Bool { auth.hasAccount }
+
+    /// Satın almanın sunucuda hesaba bağlanma durumu (`SubscriptionManager` üretir).
+    private var verificationState: PurchaseVerificationState { subscription.verificationState }
+
+    private func retryVerification() {
+        Task { await subscription.retryVerification() }
+    }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -52,6 +64,7 @@ struct PaywallView: View {
             Task { await updateTrialEligibility() }
         }
         .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+        .sheet(isPresented: $isSignInPresented) { SignInView() }
         .tint(Theme.accent)
     }
 
@@ -72,8 +85,14 @@ struct PaywallView: View {
                         }
                     }
                 }
-                purchaseButton
+                if hasAccount {
+                    purchaseButton
+                } else {
+                    signInToPurchase
+                }
             }
+
+            PurchaseVerificationStatusView(state: verificationState, onRetry: retryVerification)
 
             if let message = infoMessage ?? subscription.lastError {
                 Text(message)
@@ -188,7 +207,6 @@ struct PaywallView: View {
         switch plan {
         case .yearly: return L10n.planYearly
         case .monthly: return L10n.planMonthly
-        case .lifetime: return L10n.planLifetime
         }
     }
 
@@ -196,7 +214,6 @@ struct PaywallView: View {
         switch plan {
         case .yearly: return L10n.planPerYear
         case .monthly: return L10n.planPerMonth
-        case .lifetime: return ""
         }
     }
 
@@ -207,8 +224,6 @@ struct PaywallView: View {
             return L10n.planPerMonthEquivalent(monthly.formatted(product.priceFormatStyle))
         case .monthly:
             return " "
-        case .lifetime:
-            return L10n.planOneTime
         }
     }
 
@@ -234,9 +249,26 @@ struct PaywallView: View {
         .disabled(subscription.isPurchasing)
     }
 
+    /// Hesapsız kullanıcıya satın alma yerine gösterilir; giriş sonrası ekran satın almaya döner.
+    private var signInToPurchase: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                isSignInPresented = true
+            } label: {
+                Text(L10n.paywallSignInButton)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+
+            Text(L10n.paywallSignInNote)
+                .font(.footnote)
+                .foregroundStyle(Theme.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private var buttonTitle: String {
         if selectedHasTrial { return L10n.startTrial }
-        return selectedPlan == .lifetime ? L10n.buyLifetimeButton : L10n.subscribeButton
+        return L10n.subscribeButton
     }
 
     private var unavailableView: some View {
@@ -262,6 +294,10 @@ struct PaywallView: View {
     private var footer: some View {
         VStack(spacing: 12) {
             Button(L10n.restorePurchases) {
+                guard hasAccount else {
+                    isSignInPresented = true
+                    return
+                }
                 Task {
                     infoMessage = nil
                     await subscription.restorePurchases()
@@ -304,15 +340,14 @@ struct PaywallView: View {
                 .foregroundStyle(Theme.secondaryInk)
                 .multilineTextAlignment(.center)
 
+            // Satın alma yeni yapıldıysa sunucuya bağlanma durumu burada görünür.
+            PurchaseVerificationStatusView(state: verificationState, onRetry: retryVerification)
+
             if case .pro(let plan, let expiresAt) = subscription.entitlement {
                 VStack(spacing: 4) {
                     Text(planTitle(plan))
                         .font(Theme.heading(18))
-                    if plan == .lifetime {
-                        Text(L10n.lifetimeActive)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.secondaryInk)
-                    } else if let expiresAt {
+                    if let expiresAt {
                         Text(L10n.renewsOn(expiresAt.formatted(date: .abbreviated, time: .omitted)))
                             .font(.footnote)
                             .foregroundStyle(Theme.secondaryInk)
@@ -322,12 +357,10 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity)
                 .inkBordered()
 
-                if plan.isAutoRenewing {
-                    Button(L10n.manageSubscription) {
-                        showManageSubscriptions = true
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
+                Button(L10n.manageSubscription) {
+                    showManageSubscriptions = true
                 }
+                .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(.horizontal, 20)
@@ -341,9 +374,13 @@ struct PaywallView: View {
         infoMessage = nil
         switch await subscription.purchase(product) {
         case .success:
-            dismiss()
+            // Apple Kimliğinde başka hesaba bağlı abonelik varsa App Store yeni satın alma
+            // yapmadan mevcut işlemi döndürür; o zaman ekran açık kalır ve nedeni gösterilir.
+            if subscription.isPro { dismiss() }
         case .pending:
             infoMessage = L10n.purchasePending
+        case .requiresAccount:
+            isSignInPresented = true
         case .cancelled:
             break
         }

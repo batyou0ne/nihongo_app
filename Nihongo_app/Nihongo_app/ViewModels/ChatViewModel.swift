@@ -39,7 +39,7 @@ final class ChatViewModel {
                 let reply = try await AIService.shared.sendMessage(userText)
                 self.isTyping = false
                 // Kota sunucuda düşülür; yerel sayaç sunucunun bildirdiği kalan hakla eşitlenir.
-                FeatureGate.shared.syncAIQuota(remaining: reply.remaining)
+                FeatureGate.shared.syncAIQuota(remaining: reply.remaining, limit: reply.limit)
                 self.messages.append(ChatMessage(text: reply.text, isUser: false))
             } catch {
                 self.isTyping = false

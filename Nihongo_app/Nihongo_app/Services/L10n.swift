@@ -301,17 +301,19 @@ enum L10n {
     static var paywallBenefitExams: String { lang == .turkish ? "Sınırsız JLPT deneme sınavı" : "Unlimited JLPT practice exams" }
     static var paywallBenefitNoAds: String { lang == .turkish ? "Reklamsız, kesintisiz çalışma" : "Ad-free, uninterrupted study" }
     static var proUnlockHint: String { lang == .turkish ? "Pro ile aç" : "Unlock with Pro" }
-    static func aiQuotaRemaining(_ count: Int) -> String {
-        lang == .turkish ? "Bugün \(count) ücretsiz mesaj hakkın kaldı" : "\(count) free messages left today"
+    /// Kalan AI mesaj hakkı. Sunucu günlük sınırı bildirdiyse "3/5" biçiminde gösterilir.
+    static func aiQuotaRemaining(_ count: Int, of limit: Int? = nil) -> String {
+        if let limit {
+            return lang == .turkish ? "Bugün \(count)/\(limit) ücretsiz mesaj hakkın kaldı" : "\(count) of \(limit) free messages left today"
+        }
+        return lang == .turkish ? "Bugün \(count) ücretsiz mesaj hakkın kaldı" : "\(count) free messages left today"
     }
     static var aiQuotaExhausted: String {
         lang == .turkish ? "Günlük ücretsiz mesaj hakkın bitti. Sınırsız sohbet için Pro'ya geç." : "You've used today's free messages. Go Pro for unlimited chat."
     }
     static var planYearly: String { lang == .turkish ? "Yıllık" : "Yearly" }
     static var planMonthly: String { lang == .turkish ? "Aylık" : "Monthly" }
-    static var planLifetime: String { lang == .turkish ? "Ömür Boyu" : "Lifetime" }
     static var planBestValue: String { lang == .turkish ? "EN AVANTAJLI" : "BEST VALUE" }
-    static var planOneTime: String { lang == .turkish ? "Tek seferlik ödeme" : "One-time payment" }
     static var planPerYear: String { lang == .turkish ? "/ yıl" : "/ year" }
     static var planPerMonth: String { lang == .turkish ? "/ ay" : "/ month" }
     static func planPerMonthEquivalent(_ price: String) -> String {
@@ -319,11 +321,44 @@ enum L10n {
     }
     static var startTrial: String { lang == .turkish ? "7 GÜN ÜCRETSİZ BAŞLAT" : "START 7-DAY FREE TRIAL" }
     static var subscribeButton: String { lang == .turkish ? "PRO'YA GEÇ" : "GO PRO" }
-    static var buyLifetimeButton: String { lang == .turkish ? "ÖMÜR BOYU SATIN AL" : "BUY LIFETIME" }
     static var restorePurchases: String { lang == .turkish ? "Satın Alımları Geri Yükle" : "Restore Purchases" }
     static var termsOfUse: String { lang == .turkish ? "Kullanım Koşulları" : "Terms of Use" }
     static var privacyPolicy: String { lang == .turkish ? "Gizlilik Politikası" : "Privacy Policy" }
     static var productsUnavailable: String { lang == .turkish ? "Planlar şu an yüklenemedi." : "Plans couldn't be loaded right now." }
+    // MARK: Satın alma doğrulaması / StoreKit hataları
+    static var purchaseVerifying: String {
+        lang == .turkish ? "Satın alman hesabına bağlanıyor…" : "Linking your purchase to your account…"
+    }
+    static var purchaseVerified: String {
+        lang == .turkish ? "Pro hesabına bağlandı." : "Pro is linked to your account."
+    }
+    static var purchaseOtherAccount: String {
+        lang == .turkish
+            ? "Bu Apple Kimliğindeki abonelik başka bir Kaimon hesabına bağlı. Pro'yu kullanmak için o hesapla giriş yap."
+            : "The subscription on this Apple Account is linked to another Kaimon account. Sign in with that account to use Pro."
+    }
+    static var purchaseRequiresAccount: String {
+        lang == .turkish ? "Satın almak için önce giriş yap." : "Sign in first to make a purchase."
+    }
+    static var paywallSignInButton: String {
+        lang == .turkish ? "GİRİŞ YAP VE DEVAM ET" : "SIGN IN TO CONTINUE"
+    }
+    static var paywallSignInNote: String {
+        lang == .turkish
+            ? "Pro, Kaimon hesabına bağlanır ve giriş yaptığın her cihazda açılır. Satın almak için önce giriş yap."
+            : "Pro is linked to your Kaimon account and works on every device you sign in to. Sign in to purchase."
+    }
+    static var purchaseVerifyFailed: String {
+        lang == .turkish
+            ? "Satın alman hesabına bağlanamadı. Pro özelliklerin açık; AI hakların için bağlantını kontrol edip tekrar dene."
+            : "Couldn't link your purchase to your account. Pro features are on; check your connection and try again for AI limits."
+    }
+    static var storePurchaseFailed: String {
+        lang == .turkish ? "Satın alma tamamlanamadı. Ücret alınmadı; tekrar deneyebilirsin." : "The purchase didn't go through. You weren't charged; you can try again."
+    }
+    static var storeRestoreFailed: String {
+        lang == .turkish ? "Satın almalar geri yüklenemedi. Bağlantını kontrol edip tekrar dene." : "Couldn't restore purchases. Check your connection and try again."
+    }
     static var retry: String { lang == .turkish ? "Tekrar Dene" : "Try Again" }
     static var purchasePending: String { lang == .turkish ? "Satın alma onay bekliyor." : "Purchase is awaiting approval." }
     static var proActiveTitle: String { lang == .turkish ? "Pro aktif" : "Pro is active" }
@@ -332,7 +367,6 @@ enum L10n {
     static func renewsOn(_ date: String) -> String {
         lang == .turkish ? "Yenilenme/bitiş: \(date)" : "Renews/ends: \(date)"
     }
-    static var lifetimeActive: String { lang == .turkish ? "Ömür boyu erişim" : "Lifetime access" }
     static func paywallFinePrint(trial: Bool) -> String {
         if lang == .turkish {
             return (trial ? "Ücretsiz deneme bitince seçtiğin plan otomatik başlar. " : "")

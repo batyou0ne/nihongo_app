@@ -21,36 +21,54 @@ enum FreeTierLimits {
 struct DailyQuota {
     let key: String
     let limit: Int
+    /// Kota sunucuda tutuluyorsa gün UTC'ye göre değişir (`functions/src/quota.ts › utcDay`);
+    /// böylece yerel önbellek sunucudan farklı saatte sıfırlanmaz.
+    var usesUTCDay = false
     private let defaults = UserDefaults.standard
 
     private var dayKey: String { "quota.\(key).day" }
     private var countKey: String { "quota.\(key).count" }
     private var bonusKey: String { "quota.\(key).bonus" }
+    private var serverLimitKey: String { "quota.\(key).serverLimit" }
 
     private func rolloverIfNeeded() {
-        let today = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = usesUTCDay ? TimeZone(identifier: "UTC")! : .current
+        let today = calendar.startOfDay(for: Date()).timeIntervalSince1970
         if defaults.double(forKey: dayKey) != today {
             defaults.set(today, forKey: dayKey)
             defaults.set(0, forKey: countKey)
             defaults.set(0, forKey: bonusKey)
+            defaults.set(0, forKey: serverLimitKey)
         }
     }
 
     var used: Int { rolloverIfNeeded(); return defaults.integer(forKey: countKey) }
     var bonus: Int { rolloverIfNeeded(); return defaults.integer(forKey: bonusKey) }
-    var remaining: Int { max(0, limit + bonus - used) }
+    /// Sunucunun bugün bildirdiği günlük sınır; henüz bildirmediyse nil.
+    var serverLimit: Int? {
+        rolloverIfNeeded()
+        let value = defaults.integer(forKey: serverLimitKey)
+        return value > 0 ? value : nil
+    }
+    private var effectiveLimit: Int { serverLimit ?? limit }
+    var remaining: Int { max(0, effectiveLimit + bonus - used) }
 
     func consume() {
         rolloverIfNeeded()
         defaults.set(used + 1, forKey: countKey)
     }
 
-    /// Sunucunun bildirdiği kalan hakka göre yerel sayacı eşitler.
+    /// Sunucunun bildirdiği kalan hakka (ve biliniyorsa günlük sınıra) göre yerel sayacı eşitler.
     /// Asıl kota sunucudadır; yerel sayaç yalnızca arayüzde kalan hakkı göstermek içindir.
-    func syncRemaining(_ serverRemaining: Int) {
+    func syncRemaining(_ serverRemaining: Int, limit serverLimit: Int? = nil) {
         rolloverIfNeeded()
-        let clamped = min(max(0, serverRemaining), limit + bonus)
-        defaults.set(limit + bonus - clamped, forKey: countKey)
+        if let serverLimit, serverLimit > 0 {
+            defaults.set(serverLimit, forKey: serverLimitKey)
+        }
+        let total = effectiveLimit + bonus
+        let clamped = min(max(0, serverRemaining), total)
+        defaults.set(total - clamped, forKey: countKey)
     }
 
     /// Ödüllü reklam vb. ile ek hak ekler (reklam aşamasında kullanılacak).
@@ -69,7 +87,7 @@ final class FeatureGate {
     /// Kota değişimlerinde SwiftUI'nin yenilenmesi için tetikleyici.
     private(set) var revision = 0
 
-    private let aiQuota = DailyQuota(key: "ai", limit: FreeTierLimits.dailyAIMessages)
+    private let aiQuota = DailyQuota(key: "ai", limit: FreeTierLimits.dailyAIMessages, usesUTCDay: true)
     private let examQuota = DailyQuota(key: "exam", limit: FreeTierLimits.dailyExams)
 
     private var subscription: SubscriptionManager { .shared }
@@ -94,11 +112,17 @@ final class FeatureGate {
         subscription.isPro || aiQuota.remaining > 0
     }
 
+    /// Sunucunun bugün bildirdiği günlük AI sınırı (banner'da "3/5" için); bilinmiyorsa nil.
+    var aiMessageLimit: Int? {
+        _ = revision
+        return aiQuota.serverLimit
+    }
+
     /// AI kotası sunucuda tutulur (`functions/src/quota.ts`). Her yanıttan sonra
-    /// sunucunun bildirdiği kalan hak buraya yazılır ki arayüzdeki sayaç doğru kalsın.
-    func syncAIQuota(remaining: Int) {
-        guard !subscription.isPro else { return }
-        aiQuota.syncRemaining(remaining)
+    /// sunucunun bildirdiği kalan hak ve sınır buraya yazılır ki arayüzdeki sayaç doğru kalsın.
+    /// Pro kullanıcıda da yazılır: sunucu Pro'yu (yüksek sınır) yerelden önce bilebilir.
+    func syncAIQuota(remaining: Int, limit: Int? = nil) {
+        aiQuota.syncRemaining(remaining, limit: limit)
         revision += 1
     }
 
