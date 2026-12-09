@@ -13,11 +13,6 @@ struct SignInView: View {
         case signUp, signIn
     }
 
-    /// Sign in with Apple, ücretsiz (Personal Team) hesapla cihazda çalışmadığı
-    /// için geçici olarak kapalı. Ücretli Apple Developer üyeliği alınınca bu
-    /// bayrak açılmalı ve entitlement geri eklenmeli (bkz. Nihongo_app.entitlements).
-    private let isSignInWithAppleEnabled = false
-
     @State private var mode: Mode = .signIn
     @State private var email = ""
     @State private var password = ""
@@ -61,15 +56,14 @@ struct SignInView: View {
                 divider
                     .padding(.vertical, 20)
 
-                if isSignInWithAppleEnabled {
-                    SignInWithAppleButton(.signIn) { request in
-                        AuthService.shared.prepareAppleRequest(request)
-                    } onCompletion: { result in
-                        Task { await handleAppleCompletion(result) }
-                    }
-                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                    .frame(height: 52)
+                SignInWithAppleButton(.signIn) { request in
+                    AuthService.shared.prepareAppleRequest(request)
+                } onCompletion: { result in
+                    Task { await handleAppleCompletion(result) }
                 }
+                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                .frame(height: 52)
+                .disabled(isWorking)
 
                 Button {
                     signInWithGoogle()
@@ -274,6 +268,8 @@ struct SignInView: View {
     }
 
     private func handleAppleCompletion(_ result: Result<ASAuthorization, Error>) async {
+        errorMessage = nil
+        infoMessage = nil
         do {
             let didSignIn = try await AuthService.shared.handleAppleCompletion(result)
             if didSignIn {

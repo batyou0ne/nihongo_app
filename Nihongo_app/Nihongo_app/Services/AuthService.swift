@@ -118,12 +118,15 @@ final class AuthService {
             throw error
 
         case .success(let authorization):
+            // Nonce tek kullanımlık: sonuç ne olursa olsun bir sonraki istekte yenisi üretilir.
+            defer { currentNonce = nil }
             guard
                 let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential,
                 let nonce = currentNonce,
                 let tokenData = appleIDCredential.identityToken,
                 let idToken = String(data: tokenData, encoding: .utf8)
             else {
+                logger.error("Apple kimlik bilgisi eksik (token veya nonce yok)")
                 throw AuthError.invalidCredential
             }
 
@@ -133,7 +136,30 @@ final class AuthService {
                 fullName: appleIDCredential.fullName
             )
             try await signIn(with: credential)
+            await saveAppleDisplayNameIfNeeded(appleIDCredential.fullName)
             return true
+        }
+    }
+
+    /// Apple adı yalnızca ilk girişte verir; Firebase profilinde isim yoksa onu kaydeder.
+    /// Kaydedilemezse giriş yine başarılı sayılır.
+    private func saveAppleDisplayNameIfNeeded(_ fullName: PersonNameComponents?) async {
+        guard
+            let fullName,
+            let user = Auth.auth().currentUser,
+            (user.displayName ?? "").isEmpty
+        else { return }
+        let name = PersonNameComponentsFormatter().string(from: fullName)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+
+        let changeRequest = user.createProfileChangeRequest()
+        changeRequest.displayName = name
+        do {
+            try await changeRequest.commitChanges()
+            currentUser = Auth.auth().currentUser
+        } catch {
+            logger.error("Apple adı profile yazılamadı: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -215,6 +241,13 @@ final class AuthService {
     static func friendlyMessage(for error: Error) -> String {
         if let authError = error as? AuthError {
             return authError.errorDescription ?? "Bir hata oluştu."
+        }
+        // Apple yetkilendirme penceresinden gelen hatalar (iptal buraya hiç gelmez).
+        if error is ASAuthorizationError {
+            return L10n.appleSignInFailed
+        }
+        if AuthErrorCode(rawValue: (error as NSError).code) == .accountExistsWithDifferentCredential {
+            return L10n.accountExistsWithDifferentProvider
         }
         let code = AuthErrorCode(rawValue: (error as NSError).code)
         switch code {
