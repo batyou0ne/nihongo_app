@@ -70,6 +70,15 @@ struct PurchaseVerificationStatusView: View {
                     .foregroundStyle(Theme.ink)
             }
             .accessibilityElement(children: .combine)
+        case .otherAccount:
+            row {
+                Image(systemName: "person.crop.circle.badge.exclamationmark")
+                    .foregroundStyle(Theme.error)
+                    .accessibilityHidden(true)
+                Text(L10n.purchaseOtherAccount)
+                    .foregroundStyle(Theme.ink)
+            }
+            .accessibilityElement(children: .combine)
         case .failed:
             VStack(alignment: .leading, spacing: 10) {
                 row {
@@ -106,6 +115,7 @@ struct PurchaseVerificationStatusView: View {
         PurchaseVerificationStatusView(state: .verifying) {}
         PurchaseVerificationStatusView(state: .verified) {}
         PurchaseVerificationStatusView(state: .failed) {}
+        PurchaseVerificationStatusView(state: .otherAccount) {}
     }
     .padding()
 }

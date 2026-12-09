@@ -8,6 +8,8 @@ enum PurchaseOutcome {
     case success
     case pending
     case cancelled
+    /// Giriş yapılmadığı için satın alma başlatılmadı.
+    case requiresAccount
 }
 
 /// StoreKit 2 tabanlı abonelik yöneticisi. Tek doğruluk kaynağı: `isPro`.
@@ -16,6 +18,9 @@ enum PurchaseOutcome {
 /// - Mevcut hakları (`currentEntitlements`) App Store imzalarıyla doğrular
 /// - Hakları sunucuya (`verifyPurchase`) gönderir; sunucu kararı AI kotası gibi sunucu
 ///   tarafındaki sınırları belirler (plan madde 9). Pro = StoreKit Pro diyor VEYA sunucu Pro diyor.
+/// - Pro hesaba bağlıdır: satın alma yalnızca giriş yapılmışken yapılır ve StoreKit'teki bir
+///   işlem yalnızca `appAccountToken`'ı giriş yapılan hesabınkiyle eşleşiyorsa Pro sayılır.
+///   Aynı Apple Kimliğiyle başka bir Kaimon hesabına geçildiğinde Pro o hesaba taşınmaz.
 @Observable
 @MainActor
 final class SubscriptionManager {
@@ -104,15 +109,17 @@ final class SubscriptionManager {
 
     @discardableResult
     func purchase(_ product: Product) async -> PurchaseOutcome {
-        isPurchasing = true
         lastError = nil
+        // Hesapsız satın alma yapılmaz: işlem hesaba bağlanmazsa ne sunucu ne uygulama Pro sayar.
+        guard let uid = AuthService.shared.accountUID else {
+            lastError = L10n.purchaseRequiresAccount
+            return .requiresAccount
+        }
+        isPurchasing = true
         defer { isPurchasing = false }
         do {
-            // İşlem hesaba bağlanır; sunucu başka hesabın işlemini kabul etmez.
-            var options: Set<Product.PurchaseOption> = []
-            if let uid = AuthService.shared.accountUID {
-                options.insert(.appAccountToken(PurchaseAccountToken.make(uid: uid)))
-            }
+            // İşlem hesaba bağlanır; sunucu ve uygulama başka hesabın işlemini kabul etmez.
+            let options: Set<Product.PurchaseOption> = [.appAccountToken(PurchaseAccountToken.make(uid: uid))]
             let result = try await product.purchase(options: options)
             switch result {
             case .success(let verification):
@@ -137,6 +144,10 @@ final class SubscriptionManager {
     /// "Satın Alımları Geri Yükle" (App Store zorunluluğu).
     func restorePurchases() async {
         lastError = nil
+        guard AuthService.shared.hasAccount else {
+            lastError = L10n.purchaseRequiresAccount
+            return
+        }
         do {
             try await AppStore.sync()
         } catch {
@@ -179,17 +190,26 @@ final class SubscriptionManager {
     func refresh(userInitiated: Bool = false) async {
         var best: ProEntitlement = .free
         var signedTransactions: [String] = []
+        // Hesap yoksa hiçbir işlem Pro sayılmaz.
+        let accountToken = AuthService.shared.accountUID.map { PurchaseAccountToken.make(uid: $0) }
+        var hasOtherAccountPurchase = false
 
         for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result, SubscriptionPlan(rawValue: transaction.productID) != nil,
-               signedTransactions.count < VerifyPurchaseRequest.maxTransactions {
-                signedTransactions.append(result.jwsRepresentation)
-            }
             guard let transaction = try? checkVerified(result),
                   let plan = SubscriptionPlan(rawValue: transaction.productID),
                   transaction.revocationDate == nil else { continue }
 
             if let expiry = transaction.expirationDate, expiry < Date() { continue }
+
+            // Yalnızca bu hesaba bağlı işlemler: Apple Kimliği aynı olsa da başka bir
+            // Kaimon hesabıyla (ya da hesapsız) alınmış abonelik bu hesaba Pro vermez.
+            guard let accountToken, transaction.appAccountToken == accountToken else {
+                hasOtherAccountPurchase = true
+                continue
+            }
+            if signedTransactions.count < VerifyPurchaseRequest.maxTransactions {
+                signedTransactions.append(result.jwsRepresentation)
+            }
 
             // Birden fazla geçerli abonelik varsa (ör. plan değişimi sırasında) en geç biten gösterilir.
             if case .pro(_, let current) = best, let current,
@@ -197,7 +217,14 @@ final class SubscriptionManager {
             best = .pro(plan: plan, expiresAt: transaction.expirationDate)
         }
         entitlement = best
-        await verifyWithServer(signedTransactions, userInitiated: userInitiated)
+
+        // Satın alma / geri yükleme sonrası bu hesaba ait işlem yoksa ama Apple Kimliğinde başka
+        // hesaba bağlı geçerli bir abonelik varsa, kullanıcıya bunun nedeni gösterilir.
+        let showsOtherAccount = userInitiated && accountToken != nil && signedTransactions.isEmpty && hasOtherAccountPurchase
+        await verifyWithServer(signedTransactions, userInitiated: userInitiated && !showsOtherAccount)
+        if showsOtherAccount && !isPro {
+            verificationState = .otherAccount
+        }
     }
 
     // MARK: - Sunucu doğrulaması

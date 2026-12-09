@@ -85,4 +85,7 @@ nonisolated enum PurchaseVerificationState: Equatable, Sendable {
     /// Doğrulanamadı. StoreKit Pro dediyse uygulama Pro kalır; yalnızca sunucu
     /// tarafı (ör. AI kotası) güncellenmemiştir ve tekrar denenebilir.
     case failed
+    /// Bu Apple Kimliğindeki geçerli satın alma başka bir Kaimon hesabına bağlı;
+    /// tekrar denemek işe yaramaz, o hesapla giriş yapılmalı.
+    case otherAccount
 }

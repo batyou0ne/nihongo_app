@@ -332,6 +332,22 @@ enum L10n {
     static var purchaseVerified: String {
         lang == .turkish ? "Pro hesabına bağlandı." : "Pro is linked to your account."
     }
+    static var purchaseOtherAccount: String {
+        lang == .turkish
+            ? "Bu Apple Kimliğindeki abonelik başka bir Kaimon hesabına bağlı. Pro'yu kullanmak için o hesapla giriş yap."
+            : "The subscription on this Apple Account is linked to another Kaimon account. Sign in with that account to use Pro."
+    }
+    static var purchaseRequiresAccount: String {
+        lang == .turkish ? "Satın almak için önce giriş yap." : "Sign in first to make a purchase."
+    }
+    static var paywallSignInButton: String {
+        lang == .turkish ? "GİRİŞ YAP VE DEVAM ET" : "SIGN IN TO CONTINUE"
+    }
+    static var paywallSignInNote: String {
+        lang == .turkish
+            ? "Pro, Kaimon hesabına bağlanır ve giriş yaptığın her cihazda açılır. Satın almak için önce giriş yap."
+            : "Pro is linked to your Kaimon account and works on every device you sign in to. Sign in to purchase."
+    }
     static var purchaseVerifyFailed: String {
         lang == .turkish
             ? "Satın alman hesabına bağlanamadı. Pro özelliklerin açık; AI hakların için bağlantını kontrol edip tekrar dene."
