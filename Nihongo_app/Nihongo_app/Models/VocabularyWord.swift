@@ -4,7 +4,7 @@ import Foundation
 /// N5VocabularyData.json, nihongoichiban.com N5 listesinden alınıp Türkçe'ye çevrildi).
 /// Kartta kanji büyük gösterilir, üstünde küçük/gri hiragana okunuşu yer alır;
 /// kanjisi olmayan kelimelerde (ör. ああ) hiragana tek başına büyük gösterilir.
-struct VocabularyWord: Codable, Identifiable, Hashable {
+nonisolated struct VocabularyWord: Codable, Identifiable, Hashable {
     let kanji: String
     let hiragana: String
     let romaji: String

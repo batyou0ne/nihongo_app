@@ -1,6 +1,6 @@
 import Foundation
 
-enum StoryType: String, Codable, CaseIterable {
+nonisolated enum StoryType: String, Codable, CaseIterable {
     case hiragana = "hiragana"
     case hiraganaKatakana = "hiraganaKatakana"
     case hiraganaKanji = "hiraganaKanji"
@@ -11,7 +11,7 @@ enum StoryType: String, Codable, CaseIterable {
     }
 }
 
-struct StorySentence: Codable, Identifiable, Hashable {
+nonisolated struct StorySentence: Codable, Identifiable, Hashable {
     let id: String
     let japaneseText: String
     let romaji: String
@@ -20,7 +20,7 @@ struct StorySentence: Codable, Identifiable, Hashable {
 }
 
 /// N5 okuma pratiği için hikaye veya metinleri temsil eder.
-struct Story: Codable, Identifiable, Hashable {
+nonisolated struct Story: Codable, Identifiable, Hashable {
     let id: String
     let type: StoryType
     let title: String

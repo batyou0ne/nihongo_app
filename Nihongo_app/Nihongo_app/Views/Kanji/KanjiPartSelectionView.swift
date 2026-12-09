@@ -96,12 +96,7 @@ struct KanjiPartSelectionView: View {
         .onAppear {
             LevelProgressionService.shared.ensureInitialProgress(context: modelContext)
             guard allKanji.isEmpty else { return }
-            guard let url = Bundle.main.url(forResource: "\(level)KanjiData", withExtension: "json"),
-                  let data = try? Data(contentsOf: url),
-                  let loaded = try? JSONDecoder().decode([Kanji].self, from: data) else {
-                return
-            }
-            allKanji = loaded
+            allKanji = ContentStore.loadKanji(level: level)
         }
     }
 

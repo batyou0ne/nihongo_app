@@ -69,11 +69,6 @@ struct ScenarioListView: View {
     
     private func loadScenarios() {
         guard scenarios.isEmpty else { return }
-        guard let url = Bundle.main.url(forResource: "ScenariosData", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let loaded = try? JSONDecoder().decode([ConversationScenario].self, from: data) else {
-            return
-        }
-        self.scenarios = loaded
+        self.scenarios = ContentStore.loadScenarios()
     }
 }

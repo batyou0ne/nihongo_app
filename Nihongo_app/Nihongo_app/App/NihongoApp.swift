@@ -55,6 +55,10 @@ struct NihongoApp: App {
                 }
             }
             .task {
+                // İçerik JSON'ları arka planda bir kez çözülür; ekranlar önbellekten okur.
+                await ContentStore.preload()
+            }
+            .task {
                 // StoreKit işlem dinleyicisini başlat ve mevcut haklara bak.
                 await SubscriptionManager.shared.refresh()
             }
