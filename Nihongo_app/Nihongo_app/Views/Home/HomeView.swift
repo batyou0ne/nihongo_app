@@ -22,7 +22,8 @@ struct HomeView: View {
     @State private var showPaywall = false
     @State private var selectedResumeTarget: ResumeTarget?
     @State private var isShowingResumeTarget = false
-    /// İçerik JSON'larından üretilir; body içinde dosya okumamak için onAppear'da hesaplanır.
+    /// İçerik JSON'larından üretilir; body içinde dosya okumamak için oturumlar değişince
+    /// `.task(id:)` ile hesaplanır.
     @State private var resume: ResumeTarget?
 
     private var userProgress: UserProgress {
@@ -51,7 +52,9 @@ struct HomeView: View {
                     }
 
                     practiceSection
-                    
+
+                    readingSection
+
                     reviewSection
                 }
                 .padding(20)
@@ -85,7 +88,6 @@ struct HomeView: View {
                     NavigationStack {
                         resumeDestination(target)
                     }
-                    .environment(TabBarManager.shared)
                 }
             }
             .sheet(isPresented: $showPaywall) {
@@ -106,6 +108,9 @@ struct HomeView: View {
             .onAppear {
                 _ = userProgress
                 LevelProgressionService.shared.ensureInitialProgress(context: modelContext)
+            }
+            // Oturumlar değişince (çalışma, buluttan eşitleme) kart hemen güncellenir.
+            .task(id: ResumeTarget.Fingerprint(sessions: sessions)) {
                 resume = ResumeTarget(sessions: sessions)
             }
         }
@@ -269,6 +274,23 @@ struct HomeView: View {
         }
     }
     
+    private var readingSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(L10n.sectionReading)
+
+            NavigationLink {
+                ReadingMainView()
+            } label: {
+                UtilityCard(
+                    systemImage: "book.fill",
+                    title: L10n.readingCardTitle,
+                    subtitle: L10n.readingCardSubtitle,
+                    isHighlighted: false
+                )
+            }
+        }
+    }
+
     private var practiceSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionLabel(L10n.sectionPractice)
@@ -322,6 +344,29 @@ struct ResumeTarget: Hashable {
     let done: Int
     let total: Int
 
+    /// Kartı etkileyen oturum alanları; biri değişince kart yeniden hesaplanır.
+    struct Fingerprint: Hashable {
+        private let entries: [Entry]
+
+        private struct Entry: Hashable {
+            let moduleType: String
+            let lastOpenedAt: Date
+            let inPlayCount: Int
+            let isCompleted: Bool
+        }
+
+        init(sessions: [LearningSessionState]) {
+            entries = sessions.map {
+                Entry(
+                    moduleType: $0.moduleType,
+                    lastOpenedAt: $0.lastOpenedAt,
+                    inPlayCount: $0.remainingItemIDs.count + $0.wrongItemIDs.count,
+                    isCompleted: $0.isCompleted
+                )
+            }
+        }
+    }
+
     var fraction: Double {
         total > 0 ? Double(done) / Double(total) : 0
     }
@@ -329,7 +374,9 @@ struct ResumeTarget: Hashable {
     /// Verilen oturumlar arasından (en yeniden eskiye sıralı gelir) kartta
     /// gösterilebilecek ilkini seçer.
     init?(sessions: [LearningSessionState]) {
-        for session in sessions where session.lastOpenedAt > .distantPast {
+        // Hiç açılmamış oturumun tarihi cihazda `.distantPast`, buluttan gelince
+        // `SyncDate.unknown` (1970) olur; ikisi de "açılmadı" sayılır.
+        for session in sessions where session.lastOpenedAt > SyncDate.unknown {
             if let target = ResumeTarget(session: session) {
                 self = target
                 return

@@ -1,12 +1,15 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import os
 
 /// JLPT seviye ve bölüm kilitleme mantığını yöneten merkezi servis.
 /// Tüm modüller (Kanji, Kelime, Gramer, Okuma) kilit durumlarını bu servis üzerinden sorgular.
 @MainActor
 final class LevelProgressionService {
     static let shared = LevelProgressionService()
+
+    private let logger = Logger(subsystem: "com.batuhankeskn0.Nihongo-app", category: "LevelProgression")
 
     private init() {}
 
@@ -17,7 +20,15 @@ final class LevelProgressionService {
     @discardableResult
     func ensureInitialProgress(context: ModelContext) -> [UserLevelProgress] {
         let descriptor = FetchDescriptor<UserLevelProgress>()
-        let existingRecords = (try? context.fetch(descriptor)) ?? []
+        // Okuma başarısızsa "hiç kayıt yok" sayılıp seviyeler baştan yazılmaz: veritabanı
+        // kapanmış olabilir (ör. hesap değişirken eski ekran) ve kör yazma çöker.
+        let existingRecords: [UserLevelProgress]
+        do {
+            existingRecords = try context.fetch(descriptor)
+        } catch {
+            logger.error("Seviye kayıtları okunamadı: \(String(describing: error), privacy: .public)")
+            return []
+        }
         var recordDict: [String: UserLevelProgress] = [:]
         for record in existingRecords {
             recordDict[record.levelRaw] = record
@@ -38,7 +49,7 @@ final class LevelProgressionService {
                 results.append(newProgress)
             }
         }
-        try? context.save()
+        if context.hasChanges { try? context.save() }
         return results
     }
 

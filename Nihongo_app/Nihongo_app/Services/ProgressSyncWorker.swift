@@ -42,7 +42,17 @@ actor ProgressSyncWorker: ModelActor {
     /// Bir tam tur: önce gönder, sonra çek. Hata ya da iptalde yarım değişiklikler geri alınır.
     func sync() async throws {
         do {
-            try await push()
+            do {
+                try await push()
+            } catch let error as SwiftDataError where error == .historyTokenExpired {
+                // Saklanan geçmiş işareti artık geçerli değil (geçmiş silinmiş ya da sistem
+                // tarafından budanmış). Her şey yeniden gönderilir; birleştirme kuralları
+                // tekrar gönderimi zararsız kılar.
+                Self.logger.notice("Değişiklik geçmişi işareti geçersiz; tam gönderim yapılıyor")
+                modelContext.rollback()
+                SyncState.resetHistory(uid: uid)
+                try await push()
+            }
             try await pull()
         } catch {
             modelContext.rollback()
@@ -107,10 +117,11 @@ actor ProgressSyncWorker: ModelActor {
         SyncState.setHistoryToken(latestToken, uid: uid)
         defaults.set(true, forKey: SyncState.Keys.didInitialPush(uid))
 
-        // Gönderilmiş geçmiş artık gerekmez; dosya büyümesin diye silinir.
+        // Gönderilmiş geçmiş artık gerekmez; dosya büyümesin diye silinir. İşaretin gösterdiği
+        // kayıt silinmez: silinirse bir sonraki turda işaret geçersiz sayılır (historyTokenExpired).
         if let latestToken {
             var processed = HistoryDescriptor<DefaultHistoryTransaction>()
-            processed.predicate = #Predicate { $0.token <= latestToken }
+            processed.predicate = #Predicate { $0.token < latestToken }
             do {
                 try context.deleteHistory(processed)
             } catch {
@@ -344,6 +355,12 @@ nonisolated enum SyncState {
 
     static func setLastSyncedAt(_ date: Date, uid: String) {
         UserDefaults.standard.set(date, forKey: Keys.lastSyncedAt(uid))
+    }
+
+    /// Geçmiş işaretini siler; bir sonraki gönderim cihazdaki her şeyi gönderir.
+    static func resetHistory(uid: String) {
+        UserDefaults.standard.removeObject(forKey: Keys.historyToken(uid))
+        UserDefaults.standard.removeObject(forKey: Keys.didInitialPush(uid))
     }
 
     /// Bu hesabın cihazdaki eşitleme durumunu siler (son eşitleme zamanı kalır).

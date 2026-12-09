@@ -81,7 +81,10 @@ export const chat = onCall(
 
     // 2. Gemini'ye sor. Başarısız olursa ayrılan hakkı geri ver.
     try {
-      const reply = await generateReply(history, geminiApiKey.value());
+      const reply = await generateReply(history, geminiApiKey.value(), fetch, {
+        // Hangi modelin ne kadar sürdüğü görülsün diye; mesaj içeriği loglanmaz.
+        onAttempt: (info) => logger.info("Gemini denemesi", info),
+      });
       return { reply, remaining: decision.remaining, limit: decision.limit };
     } catch (error) {
       await refundQuota(usageRef, today);

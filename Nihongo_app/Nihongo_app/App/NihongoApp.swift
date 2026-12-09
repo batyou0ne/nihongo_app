@@ -33,6 +33,11 @@ struct NihongoApp: App {
     @State private var containerAccountUID: String?
     /// Veritabanı açılırken kurtarma yoluna girildiyse kullanıcıya gösterilecek durum.
     @State private var storeRecovery: ModelContainerFactory.Recovery?
+    /// Hesap değişince bir önceki veritabanı bir süre daha açık tutulur: kapanmakta olan
+    /// eski ekranlar (ör. çıkışta kapanan Hesap sayfasının arkasındaki Ana ekran) hâlâ
+    /// onun context'ini kullanabilir ve kapanmış veritabanına yazmak uygulamayı çökertir.
+    /// Bir sonraki hesap değişiminde bırakılır.
+    @State private var retiredContainer: ModelContainer?
     @Environment(\.scenePhase) private var scenePhase
 
     private var auth: AuthService { .shared }
@@ -92,6 +97,7 @@ struct NihongoApp: App {
     /// kullanıcıya bildirir (bkz. `ModelContainerFactory`).
     private func loadModelContainer(forAccount uid: String?) {
         guard modelContainer == nil || uid != containerAccountUID else { return }
+        retiredContainer = modelContainer
         containerAccountUID = uid
         guard let uid else {
             ProgressSyncService.shared.stop()

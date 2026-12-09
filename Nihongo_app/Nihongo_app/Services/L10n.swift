@@ -13,7 +13,6 @@ enum L10n {
     static var tabAlphabet: String { lang == .turkish ? "Alfabe" : "Alphabet" }
     static var tabGrammar: String { lang == .turkish ? "Gramer" : "Grammar" }
     static var tabVocabulary: String { lang == .turkish ? "Kelime" : "Vocab" }
-    static var tabReading: String { lang == .turkish ? "Okuma" : "Reading" }
     static var tabDictionary: String { lang == .turkish ? "Sözlük" : "Dictionary" }
     static var tabReference: String { lang == .turkish ? "Kütüphane" : "Library" }
 
@@ -28,6 +27,7 @@ enum L10n {
     // MARK: - Sections
     static var sectionReview: String { lang == .turkish ? "TEKRAR & İLERLEME" : "REVIEW & PROGRESS" }
     static var sectionPractice: String { lang == .turkish ? "KONUŞMA PRATİĞİ" : "CONVERSATION PRACTICE" }
+    static var sectionReading: String { lang == .turkish ? "OKUMA" : "READING" }
     static var sectionLearn: String { lang == .turkish ? "ÖĞREN" : "LEARN" }
 
     // MARK: - Review & Progress cards
@@ -72,6 +72,10 @@ enum L10n {
 
     // MARK: - Reading
     static var readingTitle: String { lang == .turkish ? "Okuma" : "Reading" }
+    static var readingCardTitle: String { lang == .turkish ? "Hikayeler" : "Stories" }
+    static var readingCardSubtitle: String {
+        lang == .turkish ? "Seviyene uygun kısa hikayeler" : "Short stories for your level"
+    }
     static func sentenceCount(_ count: Int) -> String {
         lang == .turkish ? "\(count) cümle" : "\(count) sentences"
     }
