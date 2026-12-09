@@ -385,6 +385,37 @@ enum L10n {
         lang == .turkish ? "Giriş yap veya hesap aç" : "Sign in or create an account"
     }
 
+    // MARK: - Bulut eşitleme
+    static var syncTitle: String { lang == .turkish ? "Bulut eşitleme" : "Cloud sync" }
+    static var syncNotYet: String { lang == .turkish ? "Henüz eşitlenmedi" : "Not synced yet" }
+    static var syncInProgress: String { lang == .turkish ? "Eşitleniyor…" : "Syncing…" }
+    static func syncUpToDate(_ date: Date) -> String {
+        lang == .turkish ? "Eşitlendi · \(relativeTime(date))" : "Synced · \(relativeTime(date))"
+    }
+    static var syncWaiting: String {
+        lang == .turkish
+            ? "Bağlantı bekleniyor. Değişikliklerin bu cihazda saklanıyor, bağlantı gelince gönderilecek."
+            : "Waiting for a connection. Your changes are kept on this device and will be sent when you're back online."
+    }
+    static var syncFailed: String {
+        lang == .turkish
+            ? "Eşitleme başarısız oldu. İlerlemen bu cihazda güvende."
+            : "Sync failed. Your progress is safe on this device."
+    }
+    static func syncLastAt(_ date: Date) -> String {
+        lang == .turkish ? "Son eşitleme: \(relativeTime(date))" : "Last synced: \(relativeTime(date))"
+    }
+    static var syncRetry: String { lang == .turkish ? "Tekrar dene" : "Try again" }
+
+    /// "2 dk. önce" / "2 min. ago" gibi göreli zaman.
+    private static func relativeTime(_ date: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: lang == .turkish ? "tr_TR" : "en_US")
+        formatter.unitsStyle = .short
+        formatter.dateTimeStyle = .named // "şimdi", "dün"
+        return formatter.localizedString(for: date, relativeTo: .now)
+    }
+
     // MARK: - Çıkış onayı
     static var signOutConfirmTitle: String { lang == .turkish ? "Çıkış yapılsın mı?" : "Sign out?" }
     static var signOutConfirmMessage: String {
