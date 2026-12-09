@@ -114,10 +114,6 @@ struct DictionaryView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            // Tab bar boşluğu
-            .safeAreaInset(edge: .bottom) {
-                Color.clear.frame(height: 80)
-            }
         }
     }
 }

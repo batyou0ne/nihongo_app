@@ -20,7 +20,6 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Environment(TabBarManager.self) private var tabBarManager
     @Query private var userProgressRecords: [UserProgress]
 
     @State private var progressByID: [String: LearningItemProgress] = [:]
@@ -99,8 +98,8 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
                 )
             }
         }
+        .toolbar(.hidden, for: .tabBar)
         .onAppear {
-            tabBarManager.isHidden = true
             guard !didSetup else { return }
             didSetup = true
             syncProgress()
@@ -114,7 +113,6 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
         }
         .onDisappear {
             autoAdvanceTask?.cancel()
-            tabBarManager.isHidden = false
         }
         .fullScreenCover(isPresented: $showLessonComplete) {
             LessonCompleteView(

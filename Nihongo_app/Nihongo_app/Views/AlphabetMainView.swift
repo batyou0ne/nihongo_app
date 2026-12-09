@@ -83,7 +83,6 @@ struct AlphabetMainView: View {
                 }
             }
             .padding(20)
-            .padding(.bottom, 80)
         }
     }
 }

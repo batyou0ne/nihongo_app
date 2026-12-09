@@ -5,7 +5,6 @@ import SwiftData
 /// akışını (tek tek gelen kartlar, 4 şık, oturum devamlılığı) FlashcardSessionView'a bırakır.
 struct LearningView: View {
     let characterType: CharacterType
-    @Environment(TabBarManager.self) private var tabBarManager
 
     @State private var characters: [JapaneseCharacter] = []
 
@@ -33,14 +32,11 @@ struct LearningView: View {
                 )
             }
         }
+        .toolbar(.hidden, for: .tabBar)
         .onAppear {
-            tabBarManager.isHidden = true
             if characters.isEmpty {
                 characters = ContentStore.loadCharacters(characterType)
             }
-        }
-        .onDisappear {
-            tabBarManager.isHidden = false
         }
     }
 }

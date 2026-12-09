@@ -267,7 +267,6 @@ struct AlphabetChartView: View {
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, 90)
                 }
             } else {
                 // Sütun Başlıkları (a, i, u, e, o)
@@ -318,7 +317,6 @@ struct AlphabetChartView: View {
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, 90)
                 }
             }
         }

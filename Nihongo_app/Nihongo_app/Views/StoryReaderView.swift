@@ -6,7 +6,6 @@ struct StoryReaderView: View {
     @State private var selectedSentence: StorySentence?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(TabBarManager.self) private var tabBarManager
     @Query private var userProgressRecords: [UserProgress]
     @State private var showLessonComplete = false
     @State private var streak = 0
@@ -98,7 +97,6 @@ struct StoryReaderView: View {
                 .padding(.top, 16)
             }
             .padding(24)
-            .padding(.bottom, 80)
         }
         .background(Theme.paper)
         .navigationTitle("")
@@ -134,12 +132,7 @@ struct StoryReaderView: View {
                 dismiss()
             }
         }
-        .onAppear {
-            tabBarManager.isHidden = true
-        }
-        .onDisappear {
-            tabBarManager.isHidden = false
-        }
+        .toolbar(.hidden, for: .tabBar)
     }
 }
 

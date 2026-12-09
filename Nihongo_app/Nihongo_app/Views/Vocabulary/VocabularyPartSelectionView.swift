@@ -8,7 +8,6 @@ struct VocabularyPartSelectionView: View {
     let level: String
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(TabBarManager.self) private var tabBarManager
 
     @State private var allWords: [VocabularyWord] = []
     @State private var showLockedPartAlert = false

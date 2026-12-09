@@ -40,7 +40,6 @@ struct GrammarMainView: View {
                     }
                 }
                 .padding(20)
-                .padding(.bottom, 80)
             }
             .scrollIndicators(.hidden)
             .background(Theme.paper)
