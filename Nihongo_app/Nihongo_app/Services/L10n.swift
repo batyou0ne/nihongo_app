@@ -107,6 +107,12 @@ enum L10n {
         lang == .turkish ? "\(learned)/\(total) öğrenildi" : "\(learned)/\(total) learned"
     }
     static var hintButton: String { lang == .turkish ? "İpucu" : "Hint" }
+    /// Kart özetinde Türkçe okunuş etiketi (ör. "Türkçe: şi").
+    static func turkishReading(_ value: String) -> String {
+        lang == .turkish ? "Türkçe: \(value)" : "Turkish: \(value)"
+    }
+    static var answerCorrectA11y: String { lang == .turkish ? "doğru cevap" : "correct answer" }
+    static var answerWrongA11y: String { lang == .turkish ? "yanlış cevap" : "wrong answer" }
     static var tapToContinue: String { lang == .turkish ? "Devam etmek için karta dokun" : "Tap card to continue" }
     static var continueButton: String { lang == .turkish ? "Devam Et" : "Continue" }
     static var closeButton: String { lang == .turkish ? "Kapat" : "Close" }
