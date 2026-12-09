@@ -16,7 +16,6 @@ struct GrammarPracticeView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query private var userProgressRecords: [UserProgress]
 
     /// wordOrder sorusundaki kelime kartı — aynı metinli iki kart olabildiği için
     /// (ör. iki tane は) kimlik UUID'den gelir.
@@ -204,14 +203,10 @@ struct GrammarPracticeView: View {
     private func recordStreakIfNeeded() {
         guard !hasRecordedStreak else { return }
         hasRecordedStreak = true
-        let userProgress = userProgressRecords.first ?? {
-            let newProgress = UserProgress()
-            modelContext.insert(newProgress)
-            return newProgress
-        }()
-        let prevStreak = userProgress.activeStreak
-        userProgress.recordStudySession()
-        let newStreak = userProgress.activeStreak
+        let userProgress = UserProgressService.shared.record(in: modelContext)
+        let prevStreak = userProgress?.activeStreak ?? 0
+        userProgress?.recordStudySession()
+        let newStreak = userProgress?.activeStreak ?? 0
 
         completedStreak = newStreak
         didStreakIncrease = (newStreak > prevStreak)

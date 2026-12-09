@@ -83,7 +83,7 @@ actor ProgressSyncWorker: ModelActor {
                     switch change {
                     case .insert(let insert): changed[insert.changedPersistentIdentifier] = transaction.timestamp
                     case .update(let update): changed[update.changedPersistentIdentifier] = transaction.timestamp
-                    default: continue // Uygulama ilerleme kaydı silmiyor.
+                    default: continue // Silmeler gönderilmez (ör. birleştirilen çift `UserProgress` kayıtları).
                     }
                 }
             }

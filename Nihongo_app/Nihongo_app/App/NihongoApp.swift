@@ -101,10 +101,14 @@ struct NihongoApp: App {
         containerAccountUID = uid
         guard let uid else {
             ProgressSyncService.shared.stop()
-            modelContainer = ModelContainerFactory.makeBrowsingContainer()
+            let browsing = ModelContainerFactory.makeBrowsingContainer()
+            UserProgressService.shared.prepare(context: browsing.mainContext)
+            modelContainer = browsing
             return
         }
         let result = ModelContainerFactory.makeContainer(forAccount: uid)
+        // Seri/XP kaydı ekranlar açılmadan önce hazırlanır (çift kayıtlar burada birleşir).
+        UserProgressService.shared.prepare(context: result.container.mainContext)
         modelContainer = result.container
         if let recovery = result.recovery {
             storeRecovery = recovery

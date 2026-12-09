@@ -20,7 +20,6 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query private var userProgressRecords: [UserProgress]
 
     @State private var progressByID: [String: LearningItemProgress] = [:]
     @State private var quizViewModel: QuizViewModel<Item>?
@@ -571,14 +570,10 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
         guard !hasRecordedStreak, sessionState?.isCompleted == true else { return }
         hasRecordedStreak = true
 
-        let userProgress = userProgressRecords.first ?? {
-            let newProgress = UserProgress()
-            modelContext.insert(newProgress)
-            return newProgress
-        }()
-        let prevStreak = userProgress.activeStreak
-        userProgress.recordStudySession()
-        let newStreak = userProgress.activeStreak
+        let userProgress = UserProgressService.shared.record(in: modelContext)
+        let prevStreak = userProgress?.activeStreak ?? 0
+        userProgress?.recordStudySession()
+        let newStreak = userProgress?.activeStreak ?? 0
 
         completedStreak = newStreak
         didStreakIncrease = (newStreak > prevStreak)
