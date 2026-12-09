@@ -197,7 +197,6 @@ struct PaywallView: View {
         switch plan {
         case .yearly: return L10n.planYearly
         case .monthly: return L10n.planMonthly
-        case .lifetime: return L10n.planLifetime
         }
     }
 
@@ -205,7 +204,6 @@ struct PaywallView: View {
         switch plan {
         case .yearly: return L10n.planPerYear
         case .monthly: return L10n.planPerMonth
-        case .lifetime: return ""
         }
     }
 
@@ -216,8 +214,6 @@ struct PaywallView: View {
             return L10n.planPerMonthEquivalent(monthly.formatted(product.priceFormatStyle))
         case .monthly:
             return " "
-        case .lifetime:
-            return L10n.planOneTime
         }
     }
 
@@ -245,7 +241,7 @@ struct PaywallView: View {
 
     private var buttonTitle: String {
         if selectedHasTrial { return L10n.startTrial }
-        return selectedPlan == .lifetime ? L10n.buyLifetimeButton : L10n.subscribeButton
+        return L10n.subscribeButton
     }
 
     private var unavailableView: some View {
@@ -320,11 +316,7 @@ struct PaywallView: View {
                 VStack(spacing: 4) {
                     Text(planTitle(plan))
                         .font(Theme.heading(18))
-                    if plan == .lifetime {
-                        Text(L10n.lifetimeActive)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.secondaryInk)
-                    } else if let expiresAt {
+                    if let expiresAt {
                         Text(L10n.renewsOn(expiresAt.formatted(date: .abbreviated, time: .omitted)))
                             .font(.footnote)
                             .foregroundStyle(Theme.secondaryInk)
@@ -334,12 +326,10 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity)
                 .inkBordered()
 
-                if plan.isAutoRenewing {
-                    Button(L10n.manageSubscription) {
-                        showManageSubscriptions = true
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
+                Button(L10n.manageSubscription) {
+                    showManageSubscriptions = true
                 }
+                .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(.horizontal, 20)

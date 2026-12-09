@@ -70,12 +70,12 @@ describe("decideEntitlement", () => {
     const doc = decideEntitlement([tx({ appAccountToken: appAccountTokenFor(uid).toUpperCase() })], uid, now);
     assert.equal(doc.isPro, true);
   });
-  it("ömür boyu plan her zaman kazanır, bitişi yok", () => {
+  it("kaldırılan ömür boyu ürünü kabul edilmez", () => {
     const lifetime = tx({ productId: "com.batuhankeskn0.kaimon.pro.lifetime", expiresDate: undefined });
-    const doc = decideEntitlement([tx({ expiresDate: now.getTime() + 300 * day }), lifetime], uid, now);
-    assert.equal(doc.plan, "lifetime");
-    assert.equal(doc.expiresAt, null);
+    assert.equal(decideEntitlement([lifetime], uid, now).isPro, false);
   });
+  it("bitişi olmayan abonelik işlemi kabul edilmez", () =>
+    assert.equal(decideEntitlement([tx({ expiresDate: undefined })], uid, now).isPro, false));
   it("aboneliklerde en geç biten seçilir", () => {
     const yearly = tx({ productId: "com.batuhankeskn0.kaimon.pro.yearly", expiresDate: now.getTime() + 200 * day });
     const doc = decideEntitlement([tx(), yearly], uid, now);

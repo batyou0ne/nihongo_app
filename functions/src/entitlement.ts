@@ -17,14 +17,17 @@ import { createHash } from "node:crypto";
 
 // MARK: - Ürünler
 
-/** iOS `SubscriptionPlan` ile birebir aynı olmalı. */
+/** iOS `SubscriptionPlan` ile birebir aynı olmalı. Yalnızca otomatik yenilenen abonelikler. */
 export const PRODUCT_PLANS = {
   "com.batuhankeskn0.kaimon.pro.monthly": "monthly",
   "com.batuhankeskn0.kaimon.pro.yearly": "yearly",
-  "com.batuhankeskn0.kaimon.pro.lifetime": "lifetime",
 } as const;
 
 export type ProPlan = (typeof PRODUCT_PLANS)[keyof typeof PRODUCT_PLANS];
+
+export function isProPlan(value: unknown): value is ProPlan {
+  return typeof value === "string" && (Object.values(PRODUCT_PLANS) as string[]).includes(value);
+}
 
 export const BUNDLE_ID = "com.batuhankeskn0.Nihongo-app";
 
@@ -37,7 +40,7 @@ export const ACCEPTED_ENVIRONMENTS = ["Production", "Sandbox"] as const;
 // MARK: - İstek / yanıt
 
 export const PURCHASE_LIMITS = {
-  /** Bir kullanıcının aynı anda sahip olabileceği geçerli işlem sayısı (3 ürün) için bol bir üst sınır. */
+  /** Bir kullanıcının aynı anda sahip olabileceği geçerli işlem sayısı (2 abonelik) için bol bir üst sınır. */
   maxTransactions: 10,
   /** Tek bir JWS'nin en fazla uzunluğu (sertifika zinciri dahil ~5-8 KB). */
   maxJwsLength: 20_000,
@@ -113,7 +116,7 @@ export interface VerifiedTransaction {
  * Doğrulanmış işlemlerden kullanıcının hakkını hesaplar. Geçersiz sayılanlar:
  * başka uygulamanın işlemi, bilinmeyen ürün, kabul edilmeyen ortam, iade/iptal edilmiş,
  * süresi dolmuş ve **bu hesaba bağlı olmayan** (appAccountToken eşleşmeyen) işlemler.
- * Ömür boyu plan her zaman kazanır; aboneliklerde en geç biten seçilir.
+ * Birden fazla geçerli abonelik varsa en geç biten seçilir.
  */
 export function decideEntitlement(transactions: VerifiedTransaction[], uid: string, now: Date): EntitlementDoc {
   const expectedToken = appAccountTokenFor(uid);
@@ -126,7 +129,7 @@ export function decideEntitlement(transactions: VerifiedTransaction[], uid: stri
     if (!tx.environment || !(ACCEPTED_ENVIRONMENTS as readonly string[]).includes(tx.environment)) continue;
     if (tx.appAccountToken?.toLowerCase() !== expectedToken) continue;
     if (tx.revocationDate !== undefined) continue;
-    if (plan !== "lifetime" && (tx.expiresDate === undefined || tx.expiresDate <= now.getTime())) continue;
+    if (tx.expiresDate === undefined || tx.expiresDate <= now.getTime()) continue;
 
     if (!best || isBetter({ tx, plan }, best)) best = { tx, plan };
   }
@@ -146,7 +149,7 @@ export function decideEntitlement(transactions: VerifiedTransaction[], uid: stri
   return {
     isPro: true,
     plan: best.plan,
-    expiresAt: best.plan === "lifetime" || best.tx.expiresDate === undefined ? null : new Date(best.tx.expiresDate),
+    expiresAt: best.tx.expiresDate === undefined ? null : new Date(best.tx.expiresDate),
     productId: best.tx.productId ?? null,
     originalTransactionId: best.tx.originalTransactionId ?? null,
     environment: best.tx.environment ?? null,
@@ -159,8 +162,6 @@ function isBetter(
   candidate: { tx: VerifiedTransaction; plan: ProPlan },
   current: { tx: VerifiedTransaction; plan: ProPlan },
 ): boolean {
-  if (current.plan === "lifetime") return false;
-  if (candidate.plan === "lifetime") return true;
   return (candidate.tx.expiresDate ?? 0) > (current.tx.expiresDate ?? 0);
 }
 

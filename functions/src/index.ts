@@ -21,6 +21,7 @@ import * as logger from "firebase-functions/logger";
 
 import {
   decideEntitlement,
+  isProPlan,
   parseVerifyPurchaseRequest,
   PurchaseValidationError,
   shouldKeepExisting,
@@ -145,7 +146,8 @@ export const verifyPurchase = onCall(
       const expiresAt = existing?.expiresAt?.toDate?.() as Date | undefined;
       return {
         isPro: true,
-        plan: typeof existing?.plan === "string" ? existing.plan : null,
+        // İstemci yalnızca bilinen planları çözebilir; elle yazılmış başka bir değer gönderilmez.
+        plan: isProPlan(existing?.plan) ? existing.plan : null,
         expiresAt: expiresAt ? expiresAt.toISOString() : null,
       };
     }

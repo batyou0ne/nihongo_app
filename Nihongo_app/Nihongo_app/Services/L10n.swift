@@ -313,9 +313,7 @@ enum L10n {
     }
     static var planYearly: String { lang == .turkish ? "Yıllık" : "Yearly" }
     static var planMonthly: String { lang == .turkish ? "Aylık" : "Monthly" }
-    static var planLifetime: String { lang == .turkish ? "Ömür Boyu" : "Lifetime" }
     static var planBestValue: String { lang == .turkish ? "EN AVANTAJLI" : "BEST VALUE" }
-    static var planOneTime: String { lang == .turkish ? "Tek seferlik ödeme" : "One-time payment" }
     static var planPerYear: String { lang == .turkish ? "/ yıl" : "/ year" }
     static var planPerMonth: String { lang == .turkish ? "/ ay" : "/ month" }
     static func planPerMonthEquivalent(_ price: String) -> String {
@@ -323,7 +321,6 @@ enum L10n {
     }
     static var startTrial: String { lang == .turkish ? "7 GÜN ÜCRETSİZ BAŞLAT" : "START 7-DAY FREE TRIAL" }
     static var subscribeButton: String { lang == .turkish ? "PRO'YA GEÇ" : "GO PRO" }
-    static var buyLifetimeButton: String { lang == .turkish ? "ÖMÜR BOYU SATIN AL" : "BUY LIFETIME" }
     static var restorePurchases: String { lang == .turkish ? "Satın Alımları Geri Yükle" : "Restore Purchases" }
     static var termsOfUse: String { lang == .turkish ? "Kullanım Koşulları" : "Terms of Use" }
     static var privacyPolicy: String { lang == .turkish ? "Gizlilik Politikası" : "Privacy Policy" }
@@ -354,7 +351,6 @@ enum L10n {
     static func renewsOn(_ date: String) -> String {
         lang == .turkish ? "Yenilenme/bitiş: \(date)" : "Renews/ends: \(date)"
     }
-    static var lifetimeActive: String { lang == .turkish ? "Ömür boyu erişim" : "Lifetime access" }
     static func paywallFinePrint(trial: Bool) -> String {
         if lang == .turkish {
             return (trial ? "Ücretsiz deneme bitince seçtiğin plan otomatik başlar. " : "")

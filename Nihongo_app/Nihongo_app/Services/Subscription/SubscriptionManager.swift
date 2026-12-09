@@ -175,11 +175,9 @@ final class SubscriptionManager {
 
             if let expiry = transaction.expirationDate, expiry < Date() { continue }
 
-            // Lifetime her zaman en güçlü haktır.
-            if plan == .lifetime {
-                best = .pro(plan: plan, expiresAt: nil)
-                break
-            }
+            // Birden fazla geçerli abonelik varsa (ör. plan değişimi sırasında) en geç biten gösterilir.
+            if case .pro(_, let current) = best, let current,
+               let expiry = transaction.expirationDate, expiry <= current { continue }
             best = .pro(plan: plan, expiresAt: transaction.expirationDate)
         }
         entitlement = best

@@ -24,12 +24,12 @@ nonisolated struct VerifyPurchaseRequest: Encodable, Equatable, Sendable {
 /// Sunucunun verdiği Pro kararı (`verifyPurchase` yanıtı).
 nonisolated struct ServerEntitlement: Decodable, Equatable, Sendable {
     enum Plan: String, Decodable, Sendable {
-        case monthly, yearly, lifetime
+        case monthly, yearly
     }
 
     let isPro: Bool
     let plan: Plan?
-    /// Ömür boyu planda ya da hak yoksa nil. Sunucu ISO 8601 gönderir (bkz. `decoder`).
+    /// Hak yoksa ya da elle verilmiş süresiz bir hakta nil. Sunucu ISO 8601 gönderir (bkz. `decoder`).
     let expiresAt: Date?
 
     static let none = ServerEntitlement(isPro: false, plan: nil, expiresAt: nil)
