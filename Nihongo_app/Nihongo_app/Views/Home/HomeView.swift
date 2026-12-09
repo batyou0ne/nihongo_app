@@ -26,14 +26,8 @@ struct HomeView: View {
     /// `.task(id:)` ile hesaplanır.
     @State private var resume: ResumeTarget?
 
-    private var userProgress: UserProgress {
-        if let existing = userProgressRecords.first {
-            return existing
-        }
-        let newProgress = UserProgress()
-        modelContext.insert(newProgress)
-        return newProgress
-    }
+    /// Kayıt veritabanı kurulunca `UserProgressService` tarafından oluşturulur; ekran yalnızca okur.
+    private var userProgress: UserProgress? { userProgressRecords.first }
 
     /// Bir modülde en az bir kez doğru bilinen öğe sayısı (ProgressOverviewView ile aynı ölçüt).
     private func learnedCount(_ kind: LearnableItemKind) -> Int {
@@ -106,7 +100,6 @@ struct HomeView: View {
                 }
             }
             .onAppear {
-                _ = userProgress
                 LevelProgressionService.shared.ensureInitialProgress(context: modelContext)
             }
             // Oturumlar değişince (çalışma, buluttan eşitleme) kart hemen güncellenir.
@@ -134,7 +127,7 @@ struct HomeView: View {
 
     /// Sağdaki kareler soldan sağa 6 gün önce → bugün sırasında; çalışılan günler dolu.
     private var streakStrip: some View {
-        let streak = userProgress.activeStreak
+        let streak = userProgress?.activeStreak ?? 0
 
         return HStack(spacing: 10) {
             Image(systemName: "flame.fill")
@@ -149,7 +142,7 @@ struct HomeView: View {
 
             HStack(spacing: 5) {
                 ForEach((0..<7).reversed(), id: \.self) { daysAgo in
-                    let studied = userProgress.didStudy(daysAgo: daysAgo)
+                    let studied = userProgress?.didStudy(daysAgo: daysAgo) ?? false
                     RoundedRectangle(cornerRadius: 4)
                         .fill(studied ? Theme.accent : Theme.paper)
                         .frame(width: 13, height: 13)

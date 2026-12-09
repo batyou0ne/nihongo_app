@@ -6,7 +6,6 @@ struct StoryReaderView: View {
     @State private var selectedSentence: StorySentence?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Query private var userProgressRecords: [UserProgress]
     @State private var showLessonComplete = false
     @State private var streak = 0
     @State private var streakIncreased = false
@@ -73,14 +72,10 @@ struct StoryReaderView: View {
                 
                 AccountGatedButton {
                     XPManager.shared.addXP(action: .storyCompleted, context: modelContext)
-                    let userProgress = userProgressRecords.first ?? {
-                        let newProgress = UserProgress()
-                        modelContext.insert(newProgress)
-                        return newProgress
-                    }()
-                    let prevStreak = userProgress.activeStreak
-                    userProgress.recordStudySession()
-                    let newStreak = userProgress.activeStreak
+                    let userProgress = UserProgressService.shared.record(in: modelContext)
+                    let prevStreak = userProgress?.activeStreak ?? 0
+                    userProgress?.recordStudySession()
+                    let newStreak = userProgress?.activeStreak ?? 0
                     streak = newStreak
                     streakIncreased = (newStreak > prevStreak)
                     try? modelContext.save()

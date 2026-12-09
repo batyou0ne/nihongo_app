@@ -28,15 +28,7 @@ class XPManager {
         let points = action.points
         
         // 1. Toplam XP'yi güncelle
-        let userDescriptor = FetchDescriptor<UserProgress>()
-        let userProgress: UserProgress
-        if let existing = (try? context.fetch(userDescriptor))?.first {
-            userProgress = existing
-        } else {
-            userProgress = UserProgress()
-            context.insert(userProgress)
-        }
-        userProgress.totalXP += points
+        UserProgressService.shared.record(in: context)?.totalXP += points
         
         // 2. Günlük Aktiviteyi güncelle
         let formatter = DateFormatter()

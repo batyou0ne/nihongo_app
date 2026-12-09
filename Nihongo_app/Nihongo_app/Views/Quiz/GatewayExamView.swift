@@ -257,7 +257,7 @@ struct GatewayExamView: View {
 
             // XP Ödülü
             let xp = (mode == .testOut ? 350 : 250)
-            userProgressRecords.first?.totalXP += xp
+            UserProgressService.shared.record(in: modelContext)?.totalXP += xp
             try? modelContext.save()
 
             showLessonComplete = true
