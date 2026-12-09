@@ -33,11 +33,18 @@ final class SubscriptionManager {
     private(set) var serverEntitlement: ServerEntitlement = .none
     /// `serverEntitlement` hangi hesaba ait; hesap değişince eski karar kullanılmaz.
     @ObservationIgnored private var serverEntitlementUID: String?
-    /// Aynı işlemleri kısa sürede tekrar tekrar göndermemek için son gönderim.
-    @ObservationIgnored private var lastVerification: (uid: String, jws: [String], at: Date)?
-    /// Açılışta birden fazla yerden (`init`, hesap değişimi, işlem güncellemesi) gelen arka plan
-    /// isteklerini tek çağrıya indirmek ve başarısızlıktan hemen sonra tekrar denememek için.
-    @ObservationIgnored private var isVerifying = false
+    /// Bir doğrulama isteğinin kimliği: hangi hesap için hangi işlemler.
+    private struct VerificationKey: Equatable {
+        let uid: String
+        let jws: [String]
+    }
+    /// Aynı işlemleri kısa sürede tekrar tekrar göndermemek için son başarılı gönderim.
+    @ObservationIgnored private var lastVerification: (key: VerificationKey, at: Date)?
+    /// Sürmekte olan istek. Aynı hesap ve işlemler için gelen ikinci çağrı (ör. satın alma sonrası
+    /// `refresh` ile `Transaction.updates` üst üste düştüğünde) yeni istek açmaz, bunu bekler.
+    /// Başka hesap için gelen çağrı ise beklemez, kendi isteğini açar.
+    @ObservationIgnored private var inFlight: (key: VerificationKey, task: Task<ServerEntitlement?, Never>)?
+    /// Arka plan isteği başarısız olduysa hemen tekrar denememek için.
     @ObservationIgnored private var lastFailedAttempt: Date?
     @ObservationIgnored private lazy var verifyFunction: HTTPSCallable =
         Functions.functions(region: "europe-west1").httpsCallable("verifyPurchase")
@@ -147,11 +154,20 @@ final class SubscriptionManager {
     /// Hesap değişti (giriş, çıkış, başka hesap): önceki hesabın sunucu kararı bırakılır,
     /// yeni hesap için haklar yeniden gönderilir.
     func accountDidChange() async {
+        // Açılışta hesap kapsayıcısı ilk kez kurulduğunda da çağrılır; hesap aslında aynıysa
+        // (karar ya da süren istek bu hesaba aitse) sıfırlamaya gerek yok, tekrar gönderim de engellenir.
+        let uid = AuthService.shared.accountUID
+        if uid != nil, uid == serverEntitlementUID || uid == inFlight?.key.uid {
+            await refresh()
+            return
+        }
         serverEntitlement = .none
         serverEntitlementUID = nil
         lastVerification = nil
         lastFailedAttempt = nil
         verificationState = .idle
+        // Önceki hesabın süren isteği bırakılır (sonucu zaten hesap kontrolünde atılır).
+        inFlight = nil
         await refresh()
     }
 
@@ -191,42 +207,68 @@ final class SubscriptionManager {
     /// Pro kalır; yalnızca sunucu tarafı (AI kotası) güncellenmemiş olur.
     private func verifyWithServer(_ signedTransactions: [String], userInitiated: Bool) async {
         guard let uid = AuthService.shared.accountUID else { return }
-        if !userInitiated {
-            if isVerifying { return }
-            if let last = lastVerification, last.uid == uid, last.jws == signedTransactions,
-               Date().timeIntervalSince(last.at) < 10 * 60 {
+        let key = VerificationKey(uid: uid, jws: signedTransactions)
+
+        // Aynı işlemler yakın zamanda doğrulandıysa sunucuya tekrar gidilmez. Kullanıcı başlattıysa
+        // yalnızca Pro kararı tekrar kullanılır; "Pro değil" sonrası Tekrar Dene sunucuya yeniden sorar.
+        if let last = lastVerification, last.key == key, serverEntitlementUID == uid {
+            let age = Date().timeIntervalSince(last.at)
+            if !userInitiated && age < 10 * 60 { return }
+            if userInitiated && age < 30 && serverEntitlement.isPro {
+                verificationState = signedTransactions.isEmpty ? .idle : .verified
                 return
             }
-            if let failed = lastFailedAttempt, Date().timeIntervalSince(failed) < 60 { return }
+        }
+        if !userInitiated, inFlight == nil, let failed = lastFailedAttempt,
+           Date().timeIntervalSince(failed) < 60 {
+            return
         }
 
         if userInitiated { verificationState = .verifying }
-        isVerifying = true
-        defer { isVerifying = false }
+        let task: Task<ServerEntitlement?, Never>
+        if let current = inFlight, current.key == key {
+            task = current.task
+        } else {
+            task = Task { await self.requestDecision(signedTransactions) }
+            inFlight = (key, task)
+        }
+        let decision = await task.value
+        if inFlight?.key == key { inFlight = nil }
+
+        // Yanıt gelene kadar hesap değiştiyse karar eski hesaba aittir; kullanılmaz.
+        guard AuthService.shared.accountUID == uid else { return }
+
+        if let decision {
+            serverEntitlement = decision
+            serverEntitlementUID = uid
+            lastVerification = (key, Date())
+            lastFailedAttempt = nil
+        } else {
+            lastFailedAttempt = Date()
+        }
+
+        if userInitiated {
+            // Gönderilecek işlem yoksa (ör. geri yüklenecek satın alma yok) gösterilecek bir bağlantı da yok.
+            // İşlem var ama sunucu Pro saymadıysa (ör. işlem bu hesaba bağlı değil) başarısız gösterilir.
+            if let decision {
+                verificationState = signedTransactions.isEmpty ? .idle : (decision.isPro ? .verified : .failed)
+            } else {
+                verificationState = .failed
+            }
+        }
+    }
+
+    /// `verifyPurchase` çağrısı. Başarısızlıkta nil döner (ayrıntı loglanır).
+    private func requestDecision(_ signedTransactions: [String]) async -> ServerEntitlement? {
         do {
             let result = try await verifyFunction.call(["signedTransactions": signedTransactions])
             let data = try JSONSerialization.data(withJSONObject: result.data)
             let decision = try ServerEntitlement.decoder.decode(ServerEntitlement.self, from: data)
-            // Yanıt gelene kadar hesap değiştiyse karar eski hesaba aittir; kullanılmaz.
-            guard AuthService.shared.accountUID == uid else { return }
-            serverEntitlement = decision
-            serverEntitlementUID = uid
-            lastVerification = (uid, signedTransactions, Date())
-            lastFailedAttempt = nil
-            if userInitiated {
-                // Gönderilecek işlem yoksa (ör. geri yüklenecek satın alma yok) gösterilecek bir bağlantı da yok.
-                // İşlem var ama sunucu Pro saymadıysa (ör. işlem bu hesaba bağlı değil) başarısız gösterilir.
-                if signedTransactions.isEmpty {
-                    verificationState = .idle
-                } else {
-                    verificationState = decision.isPro ? .verified : .failed
-                }
-            }
             logger.info("Sunucu hak kararı alındı (Pro: \(decision.isPro, privacy: .public))")
+            return decision
         } catch {
             logger.error("Hak doğrulaması başarısız: \(String(describing: error), privacy: .public)")
-            lastFailedAttempt = Date()
-            if userInitiated { verificationState = .failed }
+            return nil
         }
     }
 

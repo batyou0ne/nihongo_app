@@ -47,6 +47,8 @@ struct PurchaseVerificationStatusView: View {
     let state: PurchaseVerificationState
     let onRetry: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         switch state {
         case .idle:
@@ -78,14 +80,19 @@ struct PurchaseVerificationStatusView: View {
                         .foregroundStyle(Theme.ink)
                 }
                 Button(L10n.retry, action: onRetry)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.subheadline.weight(.bold))
                     .foregroundStyle(Theme.accent)
             }
         }
     }
 
     private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        // Erişilebilirlik yazı boyutlarında simge metnin üstüne alınır; yan yana dururken
+        // metne kalan dar sütunda kelimeler satır satır bölünüyordu.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        return layout {
             content()
         }
         .font(.subheadline.weight(.semibold))
