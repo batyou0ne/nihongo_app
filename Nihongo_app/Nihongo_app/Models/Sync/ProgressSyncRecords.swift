@@ -51,6 +51,24 @@ enum SyncRecordFormat {
     nonisolated static let current = 1
 }
 
+/// Firestore'un saklayabildiği tarih aralığı (0001–9999 yılları) dışındaki tarihler
+/// SDK'yı çökertir. Cihazda "bilinmiyor" anlamında tutulan `.distantPast` gibi
+/// değerler bu yüzden kayda geçmeden güvenli aralığa çekilir.
+enum SyncDate {
+    /// "Bilinmiyor / en eski" için kullanılan tarih: 1970-01-01.
+    nonisolated static let unknown = Date(timeIntervalSince1970: 0)
+    /// 9000-01-01; Firestore sınırının epey altında.
+    nonisolated static let latest = Date(timeIntervalSince1970: 221_845_392_000)
+
+    nonisolated static func safe(_ date: Date) -> Date {
+        min(max(date, unknown), latest)
+    }
+
+    nonisolated static func safe(_ date: Date?) -> Date? {
+        date.map { safe($0) }
+    }
+}
+
 /// Bütün senkronizasyon kayıtlarının ortak yüzü; eşitleme servisi kayıt türünden
 /// bağımsız çalışsın diye.
 protocol SyncRecord: Codable, Equatable, Sendable {

@@ -9,7 +9,7 @@ import Foundation
 // - `naturalUpdatedAt`: değişiklik geçmişi bilinmediğinde (ilk eşitleme) kaydın
 //   ne zaman değiştiğine dair en iyi tahmin.
 
-extension LearningItemProgress {
+nonisolated extension LearningItemProgress {
     func syncRecord(updatedAt: Date) -> ItemProgressRecord {
         ItemProgressRecord(
             itemID: itemID,
@@ -17,15 +17,15 @@ extension LearningItemProgress {
             easeFactor: easeFactor,
             intervalDays: intervalDays,
             repetitionCount: repetitionCount,
-            dueDate: dueDate,
-            lastReviewedDate: lastReviewedDate,
+            dueDate: SyncDate.safe(dueDate),
+            lastReviewedDate: SyncDate.safe(lastReviewedDate),
             isLearned: isLearned,
             needsReview: needsReview,
-            updatedAt: updatedAt
+            updatedAt: SyncDate.safe(updatedAt)
         )
     }
 
-    var naturalUpdatedAt: Date { lastReviewedDate ?? .distantPast }
+    var naturalUpdatedAt: Date { lastReviewedDate ?? SyncDate.unknown }
 
     /// Tanınmayan öğe türünde (ileride eklenmiş bir tür) `nil` döner.
     convenience init?(record: ItemProgressRecord) {
@@ -46,7 +46,7 @@ extension LearningItemProgress {
     }
 }
 
-extension LearningSessionState {
+nonisolated extension LearningSessionState {
     func syncRecord(updatedAt: Date) -> SessionStateRecord {
         SessionStateRecord(
             moduleType: moduleType,
@@ -56,8 +56,8 @@ extension LearningSessionState {
             currentCardID: currentCardID,
             totalAnswerCount: totalAnswerCount,
             wrongAnswerCounts: wrongAnswerCounts,
-            lastOpenedAt: lastOpenedAt,
-            updatedAt: updatedAt
+            lastOpenedAt: SyncDate.safe(lastOpenedAt),
+            updatedAt: SyncDate.safe(updatedAt)
         )
     }
 
@@ -79,20 +79,20 @@ extension LearningSessionState {
     }
 }
 
-extension DailyActivity {
+nonisolated extension DailyActivity {
     func syncRecord(updatedAt: Date) -> DailyActivityRecord {
         DailyActivityRecord(
             dateString: dateString,
             xpEarned: xpEarned,
             itemsReviewed: itemsReviewed,
             timeSpentSeconds: timeSpentSeconds,
-            updatedAt: updatedAt
+            updatedAt: SyncDate.safe(updatedAt)
         )
     }
 
     /// Günün sonu: aynı güne ait kayıtlar arasında sıralama yalnızca birleştirmede
     /// kullanılır ve günlük kayıt alan alan birleştiği için kesin olması gerekmez.
-    var naturalUpdatedAt: Date { .distantPast }
+    var naturalUpdatedAt: Date { SyncDate.unknown }
 
     convenience init(record: DailyActivityRecord) {
         self.init()
@@ -107,16 +107,16 @@ extension DailyActivity {
     }
 }
 
-extension UserProgress {
+nonisolated extension UserProgress {
     func syncRecord(updatedAt: Date) -> UserSummaryRecord {
         UserSummaryRecord(
             currentStreak: currentStreak,
             longestStreak: longestStreak,
-            lastStudyDate: lastStudyDate,
+            lastStudyDate: SyncDate.safe(lastStudyDate),
             totalItemsLearned: totalItemsLearned,
             totalXP: totalXP,
-            createdAt: createdAt,
-            updatedAt: updatedAt
+            createdAt: SyncDate.safe(createdAt),
+            updatedAt: SyncDate.safe(updatedAt)
         )
     }
 
@@ -137,7 +137,7 @@ extension UserProgress {
     }
 }
 
-extension UserLevelProgress {
+nonisolated extension UserLevelProgress {
     func syncRecord(updatedAt: Date) -> LevelProgressRecord {
         LevelProgressRecord(
             level: levelRaw,
@@ -145,11 +145,11 @@ extension UserLevelProgress {
             isCompleted: isCompleted,
             hasPassedGatewayExam: hasPassedGatewayExam,
             gatewayExamScore: gatewayExamScore,
-            gatewayExamDate: gatewayExamDate,
+            gatewayExamDate: SyncDate.safe(gatewayExamDate),
             isSkippedViaPlacement: isSkippedViaPlacement,
             completedParts: completedPartsDictionary,
-            lastUpdated: lastUpdated,
-            updatedAt: updatedAt
+            lastUpdated: SyncDate.safe(lastUpdated),
+            updatedAt: SyncDate.safe(updatedAt)
         )
     }
 
