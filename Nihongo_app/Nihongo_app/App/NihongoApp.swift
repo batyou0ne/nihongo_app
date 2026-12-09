@@ -103,6 +103,8 @@ struct NihongoApp: App {
         guard modelContainer == nil || uid != containerAccountUID else { return }
         retiredContainer = modelContainer
         containerAccountUID = uid
+        // Pro kararının sunucu tarafı hesaba bağlı; yeni hesap için yeniden doğrulanır.
+        Task { await SubscriptionManager.shared.accountDidChange() }
         guard let uid else {
             ProgressSyncService.shared.stop()
             let browsing = ModelContainerFactory.makeBrowsingContainer()

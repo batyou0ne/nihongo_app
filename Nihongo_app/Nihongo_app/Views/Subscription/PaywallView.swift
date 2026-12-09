@@ -18,10 +18,12 @@ struct PaywallView: View {
     @State private var infoMessage: String?
     @State private var showManageSubscriptions = false
 
-    /// Satın almanın sunucuda hesaba bağlanma durumu. Faz 3'te `SubscriptionManager`'a bağlanacak;
-    /// o zamana kadar varsayılan `.idle` (hiçbir şey gösterilmez).
-    var verificationState: PurchaseVerificationState = .idle
-    var onRetryVerification: () -> Void = {}
+    /// Satın almanın sunucuda hesaba bağlanma durumu (`SubscriptionManager` üretir).
+    private var verificationState: PurchaseVerificationState { subscription.verificationState }
+
+    private func retryVerification() {
+        Task { await subscription.retryVerification() }
+    }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -80,7 +82,7 @@ struct PaywallView: View {
                 purchaseButton
             }
 
-            PurchaseVerificationStatusView(state: verificationState, onRetry: onRetryVerification)
+            PurchaseVerificationStatusView(state: verificationState, onRetry: retryVerification)
 
             if let message = infoMessage ?? subscription.lastError {
                 Text(message)
@@ -312,7 +314,7 @@ struct PaywallView: View {
                 .multilineTextAlignment(.center)
 
             // Satın alma yeni yapıldıysa sunucuya bağlanma durumu burada görünür.
-            PurchaseVerificationStatusView(state: verificationState, onRetry: onRetryVerification)
+            PurchaseVerificationStatusView(state: verificationState, onRetry: retryVerification)
 
             if case .pro(let plan, let expiresAt) = subscription.entitlement {
                 VStack(spacing: 4) {

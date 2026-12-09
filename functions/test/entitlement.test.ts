@@ -7,6 +7,7 @@ import {
   decideEntitlement,
   parseVerifyPurchaseRequest,
   PurchaseValidationError,
+  shouldKeepExisting,
   toResponse,
   type VerifiedTransaction,
 } from "../src/entitlement";
@@ -104,4 +105,18 @@ describe("parseVerifyPurchaseRequest", () => {
   for (const [name, body] of bad) {
     it(`reddeder: ${name}`, () => assert.throws(() => parseVerifyPurchaseRequest(body), PurchaseValidationError));
   }
+});
+
+describe("shouldKeepExisting", () => {
+  const notPro = decideEntitlement([], uid, now);
+  const pro = decideEntitlement([tx()], uid, now);
+  it("elle verilmiş geçerli Pro korunur", () =>
+    assert.equal(shouldKeepExisting({ isPro: true, source: undefined }, notPro, true), true));
+  it("elle verilmiş ama süresi dolmuş Pro korunmaz", () =>
+    assert.equal(shouldKeepExisting({ isPro: true }, notPro, false), false));
+  it("işlemlerden gelmiş Pro, işlem kalmayınca kalkar", () =>
+    assert.equal(shouldKeepExisting({ isPro: true, source: "client-transactions" }, notPro, true), false));
+  it("yeni karar Pro ise her zaman yazılır", () =>
+    assert.equal(shouldKeepExisting({ isPro: true }, pro, true), false));
+  it("belge yoksa yazılır", () => assert.equal(shouldKeepExisting(undefined, notPro, false), false));
 });

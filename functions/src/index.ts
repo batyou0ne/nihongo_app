@@ -8,6 +8,9 @@
  * - Günlük kota sunucuda, `aiUsage/{uid}` dokümanında tutulur. Pro durumu istemcinin
  *   yazamadığı `entitlements/{uid}` dokümanından okunur.
  * - Yanıt alınamazsa kotadan düşülen hak geri verilir.
+ *
+ * `verifyPurchase`: App Store işlemlerini doğrulayıp `entitlements/{uid}`'ye Pro kararını yazar
+ * (plan madde 9). Ayrıntı: `entitlement.ts`, `purchase.ts`.
  */
 
 import { initializeApp } from "firebase-admin/app";
@@ -16,7 +19,16 @@ import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 
+import {
+  decideEntitlement,
+  parseVerifyPurchaseRequest,
+  PurchaseValidationError,
+  shouldKeepExisting,
+  toResponse,
+  type EntitlementDoc,
+} from "./entitlement";
 import { GeminiError, generateReply } from "./gemini";
+import { verifyTransactions } from "./purchase";
 import { DAILY_LIMITS, decideQuota, isProEntitlement, utcDay, type UsageDoc } from "./quota";
 import { parseChatRequest, ValidationError } from "./validation";
 
@@ -95,6 +107,59 @@ export const chat = onCall(
       logger.error("chat beklenmeyen hata", { uid, error: String(error) });
       throw new HttpsError("internal", "Beklenmeyen bir hata oluştu.");
     }
+  },
+);
+
+export const verifyPurchase = onCall(
+  {
+    region: REGION,
+    enforceAppCheck: true,
+    timeoutSeconds: 30,
+    memory: "256MiB",
+    maxInstances: 10,
+  },
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) {
+      throw new HttpsError("unauthenticated", "Oturum açılmamış.");
+    }
+
+    let body;
+    try {
+      body = parseVerifyPurchaseRequest(request.data);
+    } catch (error) {
+      if (error instanceof PurchaseValidationError) {
+        throw new HttpsError("invalid-argument", error.message);
+      }
+      throw error;
+    }
+
+    const now = new Date();
+    const transactions = await verifyTransactions(body.signedTransactions);
+    const decided = decideEntitlement(transactions, uid, now);
+
+    const ref = db.collection("entitlements").doc(uid);
+    const existingSnap = await ref.get();
+    const existing = existingSnap.data();
+    if (shouldKeepExisting(existing, decided, isProEntitlement(existing, now))) {
+      const expiresAt = existing?.expiresAt?.toDate?.() as Date | undefined;
+      return {
+        isPro: true,
+        plan: typeof existing?.plan === "string" ? existing.plan : null,
+        expiresAt: expiresAt ? expiresAt.toISOString() : null,
+      };
+    }
+
+    await ref.set(decided satisfies EntitlementDoc);
+    logger.info("Hak güncellendi", {
+      uid,
+      isPro: decided.isPro,
+      plan: decided.plan,
+      environment: decided.environment,
+      received: body.signedTransactions.length,
+      verified: transactions.length,
+    });
+    return toResponse(decided);
   },
 );
 

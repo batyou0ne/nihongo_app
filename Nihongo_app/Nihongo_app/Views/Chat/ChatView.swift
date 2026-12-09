@@ -55,7 +55,7 @@ struct ChatView: View {
             VStack(spacing: 0) {
                 Divider().background(Theme.ink)
                 if let remaining = gate.remainingAIMessages {
-                    AIQuotaBanner(remaining: remaining) { showPaywall = true }
+                    AIQuotaBanner(remaining: remaining, limit: gate.aiMessageLimit) { showPaywall = true }
                     Divider().background(Theme.ink.opacity(0.2))
                 }
                 HStack(spacing: 12) {

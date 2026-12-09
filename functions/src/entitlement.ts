@@ -164,6 +164,20 @@ function isBetter(
   return (candidate.tx.expiresDate ?? 0) > (current.tx.expiresDate ?? 0);
 }
 
+/**
+ * Yeni kararı mevcut belgeyle birleştirir. Elle verilmiş (kaynağı `client-transactions`
+ * olmayan, ör. test için konsoldan yazılmış) geçerli bir Pro hakkı, istemcinin "işlemim yok"
+ * bildirimiyle silinmez. Bu durumda `null` döner: belge değişmez, yanıt mevcut belgeden üretilir.
+ */
+export function shouldKeepExisting(
+  existing: { isPro?: unknown; source?: unknown } | undefined,
+  decided: EntitlementDoc,
+  existingIsActive: boolean,
+): boolean {
+  if (decided.isPro || !existing) return false;
+  return existing.source !== "client-transactions" && existing.isPro === true && existingIsActive;
+}
+
 export function toResponse(doc: EntitlementDoc): VerifyPurchaseResponse {
   return {
     isPro: doc.isPro,
