@@ -198,6 +198,16 @@ enum L10n {
     static var forgotPassword: String { lang == .turkish ? "Şifremi unuttum" : "Forgot password" }
     static var orDivider: String { lang == .turkish ? "veya" : "or" }
     static var googleSignIn: String { lang == .turkish ? "Google ile devam et" : "Continue with Google" }
+    static var appleSignInFailed: String {
+        lang == .turkish
+            ? "Apple ile giriş tamamlanamadı. Ayarlar'da Apple Kimliğine giriş yaptığından emin olup tekrar dene."
+            : "Couldn't complete Sign in with Apple. Make sure you're signed in to your Apple Account in Settings and try again."
+    }
+    static var accountExistsWithDifferentProvider: String {
+        lang == .turkish
+            ? "Bu e-posta başka bir giriş yöntemiyle kayıtlı. Önce o yöntemle (Google veya e-posta) giriş yap."
+            : "This email is already registered with another sign-in method. Sign in with that method (Google or email) instead."
+    }
     static var continueAsGuest: String { lang == .turkish ? "Şimdilik göz atmaya devam et" : "Keep browsing for now" }
     static var emptyEmailPassword: String { lang == .turkish ? "Email ve şifre boş bırakılamaz." : "Email and password cannot be empty." }
     static var emptyName: String { lang == .turkish ? "Ad ve soyad boş bırakılamaz." : "First and last name cannot be empty." }
