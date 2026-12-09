@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 import FirebaseFirestore
 import Network
 import os
@@ -22,7 +23,6 @@ final class ProgressSyncService {
     // MARK: Durum
 
     @ObservationIgnored private var container: ModelContainer?
-    @ObservationIgnored private var worker: ProgressSyncWorker?
     @ObservationIgnored private var uid: String?
     /// Hesap değişince artar; eski hesaba ait yarım kalan tur durumu değiştirmez.
     @ObservationIgnored private var generation = 0
@@ -62,7 +62,6 @@ final class ProgressSyncService {
 
         self.container = container
         self.uid = uid
-        worker = ProgressSyncWorker(container: container, uid: uid)
         status = .notSyncedYet
 
         saveObserver = NotificationCenter.default.addObserver(
@@ -94,7 +93,6 @@ final class ProgressSyncService {
         if let saveObserver { NotificationCenter.default.removeObserver(saveObserver) }
         saveObserver = nil
         container = nil
-        worker = nil
         uid = nil
         status = .notSyncedYet
     }
@@ -104,10 +102,29 @@ final class ProgressSyncService {
         schedule(after: 0)
     }
 
+    /// Uygulama arka plana geçerken bekleyen değişiklikleri gönderir. iOS uygulamayı askıya
+    /// almadan önce turun bitmesi için ek süre istenir.
+    func syncBeforeSuspension() {
+        guard container != nil, isOnline else { return }
+        scheduledRun?.cancel()
+        var backgroundTask = UIBackgroundTaskIdentifier.invalid
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "ProgressSync") {
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+        }
+        let run = startRunIfNeeded()
+        Task {
+            await run.value
+            guard backgroundTask != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+        }
+    }
+
     /// Çıkıştan önce bekleyen değişiklikleri göndermeyi dener; en fazla `timeout` saniye bekler.
     /// Çıkıştan sonra Firestore bu hesaba yazamayacağı için çağrılır.
     func flushBeforeSignOut(timeout: Double = 5) async {
-        guard worker != nil, isOnline else { return }
+        guard container != nil, isOnline else { return }
         scheduledRun?.cancel()
         let run = startRunIfNeeded()
         let gate = ResumeOnce()
@@ -134,7 +151,7 @@ final class ProgressSyncService {
     }
 
     private func schedule(after seconds: Double) {
-        guard worker != nil else { return }
+        guard container != nil else { return }
         scheduledRun?.cancel()
         scheduledRun = Task { [weak self] in
             if seconds > 0 {
@@ -178,7 +195,7 @@ final class ProgressSyncService {
     // MARK: - Eşitleme turu
 
     private func performSync() async {
-        guard let uid, let worker else { return }
+        guard let uid, let container else { return }
         let generation = self.generation
 
         guard isOnline else {
@@ -189,7 +206,8 @@ final class ProgressSyncService {
         status = .syncing
         firstPendingChangeAt = nil
         do {
-            try await worker.sync()
+            // Her tur yeni bir context ile başlar: uygulamanın son kaydettikleri kesin görünsün.
+            try await ProgressSyncWorker(container: container, uid: uid).sync()
             guard generation == self.generation else { return }
             let now = Date.now
             SyncState.setLastSyncedAt(now, uid: uid)

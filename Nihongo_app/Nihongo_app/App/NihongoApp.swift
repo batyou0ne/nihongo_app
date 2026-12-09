@@ -60,8 +60,12 @@ struct NihongoApp: App {
             }
             // Öne gelince buluttaki değişiklikleri al; arka plana geçerken bekleyenleri gönder.
             .onChange(of: scenePhase) { _, phase in
-                guard containerAccountUID != nil, phase != .inactive else { return }
-                ProgressSyncService.shared.requestSync()
+                guard containerAccountUID != nil else { return }
+                switch phase {
+                case .active: ProgressSyncService.shared.requestSync()
+                case .background: ProgressSyncService.shared.syncBeforeSuspension()
+                default: break
+                }
             }
             .onOpenURL { url in
                 // Google giriş akışının OAuth geri dönüşü (URL şeması).

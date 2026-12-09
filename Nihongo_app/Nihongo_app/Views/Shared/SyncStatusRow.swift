@@ -6,11 +6,15 @@ struct SyncStatusRow: View {
     let status: SyncStatus
     let onRetry: () -> Void
 
+    /// İkon sütunu yazı boyutuyla birlikte büyür; büyük boyutlarda ikon metne binmesin.
+    @ScaledMetric(relativeTo: .subheadline) private var iconWidth: CGFloat = 22
+    @ScaledMetric(relativeTo: .subheadline) private var columnSpacing: CGFloat = 10
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: columnSpacing) {
                 icon
-                    .frame(width: 22)
+                    .frame(width: iconWidth)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -36,7 +40,7 @@ struct SyncStatusRow: View {
                 Button(L10n.syncRetry, action: onRetry)
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Theme.accent)
-                    .padding(.leading, 32)
+                    .padding(.leading, iconWidth + columnSpacing)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
