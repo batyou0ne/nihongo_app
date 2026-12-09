@@ -429,15 +429,16 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
             .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
         }
         .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
-        // İki yüz aynı ZStack'te olduğu için yükseklik kart çevrilince değişmez.
-        .frame(minHeight: 220)
+        // İki yüz aynı ZStack'te: yükseklik uzun olan yüze göre belirlenir, çevirince değişmez.
     }
 
+    /// En az 220 pt; içerik (ör. arka yüzdeki örnek kelimeler) sığmazsa büyür, ama boş alanı doldurmaz.
     private func cardFace<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        Rectangle()
-            .fill(Theme.paper)
+        content()
+            .padding()
+            .frame(maxWidth: .infinity, minHeight: 220)
+            .background(Rectangle().fill(Theme.paper))
             .overlay(Rectangle().strokeBorder(Theme.accent, lineWidth: 2))
-            .overlay(content().padding())
     }
 
     private func exampleWordsView(_ item: Item) -> some View {
