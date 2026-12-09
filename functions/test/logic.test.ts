@@ -1,7 +1,14 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
 
-import { buildRequestBody, extractText, GeminiError, generateReply, SYSTEM_PROMPT } from "../src/gemini";
+import {
+  buildRequestBody,
+  extractText,
+  GeminiError,
+  generateReply,
+  SYSTEM_PROMPT,
+  THINKING_LEVELS,
+} from "../src/gemini";
 import { DAILY_LIMITS, decideQuota, isProEntitlement, utcDay } from "../src/quota";
 import { LIMITS, parseChatRequest, ValidationError } from "../src/validation";
 
@@ -100,7 +107,7 @@ describe("gemini", () => {
       seenKey = new Headers(init.headers).get("x-goog-api-key");
       return ok("はい");
     }) as typeof fetch;
-    assert.equal(await generateReply(history, "SECRET", fakeFetch, ["m1"]), "はい");
+    assert.equal(await generateReply(history, "SECRET", fakeFetch, { models: ["m1"] }), "はい");
     assert.ok(!seenUrl.includes("SECRET"));
     assert.equal(seenKey, "SECRET");
   });
@@ -111,7 +118,7 @@ describe("gemini", () => {
       calls.push(url);
       return calls.length === 1 ? new Response("{}", { status: 503 }) : ok("ok");
     }) as typeof fetch;
-    assert.equal(await generateReply(history, "k", fakeFetch, ["m1", "m2"]), "ok");
+    assert.equal(await generateReply(history, "k", fakeFetch, { models: ["m1", "m2"] }), "ok");
     assert.equal(calls.length, 2);
   });
 
@@ -121,9 +128,51 @@ describe("gemini", () => {
       count += 1;
       return new Response("{}", { status: 400 });
     }) as typeof fetch;
-    await assert.rejects(generateReply(history, "k", fakeFetch, ["m1", "m2"]), (error: unknown) => {
+    await assert.rejects(generateReply(history, "k", fakeFetch, { models: ["m1", "m2"] }), (error: unknown) => {
       return error instanceof GeminiError && error.status === 400;
     });
     assert.equal(count, 1);
+  });
+
+  it("düşünme seviyesi yalnızca tablodaki modellere gönderilir", () => {
+    const lite = buildRequestBody(history, "gemini-3.5-flash-lite").generationConfig as Record<string, unknown>;
+    assert.deepEqual(lite.thinkingConfig, { thinkingLevel: THINKING_LEVELS["gemini-3.5-flash-lite"] });
+    const unknown = buildRequestBody(history, "gemini-flash-latest").generationConfig as Record<string, unknown>;
+    assert.equal(unknown.thinkingConfig, undefined);
+    assert.notEqual(THINKING_LEVELS["gemini-3.8-flash"], "minimal"); // 3.8-flash minimal desteklemiyor
+  });
+
+  it("toplam süre dolunca sıradaki modeli denemez", async () => {
+    let clock = 0;
+    let count = 0;
+    const fakeFetch = (async () => {
+      count += 1;
+      clock += 30_000; // her deneme 30 sn sürmüş gibi
+      return new Response("{}", { status: 503 });
+    }) as typeof fetch;
+    await assert.rejects(
+      generateReply(history, "k", fakeFetch, { models: ["m1", "m2", "m3"], totalBudgetMs: 45_000, now: () => clock }),
+      (error: unknown) => error instanceof GeminiError && error.status === 504,
+    );
+    assert.equal(count, 2);
+  });
+
+  it("her denemeyi metin içermeden raporlar", async () => {
+    const seen: unknown[] = [];
+    const fakeFetch = (async () =>
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: "はい" }] }, finishReason: "STOP" }],
+          usageMetadata: { thoughtsTokenCount: 12 },
+        }),
+        { status: 200 },
+      )) as typeof fetch;
+    await generateReply(history, "k", fakeFetch, { models: ["m1"], onAttempt: (info) => seen.push(info) });
+    assert.equal(seen.length, 1);
+    const info = seen[0] as Record<string, unknown>;
+    assert.equal(info.model, "m1");
+    assert.equal(info.finishReason, "STOP");
+    assert.equal(info.thoughtsTokens, 12);
+    assert.ok(!JSON.stringify(info).includes("はい"));
   });
 });
