@@ -29,7 +29,7 @@ struct CharacterCardView: View {
         cardBackground {
             VStack(spacing: 8) {
                 Text(character.character)
-                    .font(Theme.display(72))
+                    .font(Theme.japanese(72, weight: .bold))
                     .foregroundStyle(Theme.ink)
             }
         }
@@ -39,7 +39,7 @@ struct CharacterCardView: View {
         cardBackground {
             VStack(spacing: 6) {
                 Text(character.romaji)
-                    .font(Theme.heading(28))
+                    .themeFont(.pageTitle)
                 Text(character.turkishPronunciation)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

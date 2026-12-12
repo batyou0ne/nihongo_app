@@ -8,6 +8,11 @@ enum L10n {
         LanguageManager.shared.current
     }
 
+    // MARK: - Seviye satırları
+    static func grammarTopicCount(_ count: Int) -> String { lang == .turkish ? "\(count) konu" : "\(count) topics" }
+    static func vocabularyWordCount(_ count: Int) -> String { lang == .turkish ? "\(count) kelime" : "\(count) words" }
+    static func lockedLevelSubtitle(_ detail: String) -> String { lang == .turkish ? "Kilitli · \(detail)" : "Locked · \(detail)" }
+
     // MARK: - Marka
     /// Logo (Japonca, çevrilmez).
     static var appLogo: String { "開門" }
@@ -48,7 +53,11 @@ enum L10n {
     // MARK: - Sections
     static var sectionReview: String { lang == .turkish ? "Tekrar ve ilerleme" : "Review and progress" }
     static var sectionPractice: String { lang == .turkish ? "Pratik" : "Practice" }
-    static var sectionLearn: String { lang == .turkish ? "ÖĞREN" : "LEARN" }
+    static var sectionLearn: String { lang == .turkish ? "Öğren" : "Learn" }
+    /// Kelime seviyesindeki tüm parçaların başlığı.
+    static func allPartsTitle(_ count: Int) -> String {
+        lang == .turkish ? "Tüm bölümler (\(count) parça)" : "All parts (\(count))"
+    }
 
     // MARK: - Review & Progress cards
     static var reviewTitle: String { lang == .turkish ? "Tekrar Çalış" : "Review" }
@@ -107,6 +116,8 @@ enum L10n {
     }
 
     // MARK: - Dictionary
+    static var dictionaryVocabularyTab: String { lang == .turkish ? "Kelime sözlüğü" : "Vocabulary" }
+    static var grammarLibraryTitle: String { lang == .turkish ? "Dilbilgisi kütüphanesi" : "Grammar library" }
     static var dictionaryTitle: String { lang == .turkish ? "Sözlük" : "Dictionary" }
     static var dictionarySearch: String { lang == .turkish ? "Kelime veya anlam ara..." : "Search word or meaning..." }
 

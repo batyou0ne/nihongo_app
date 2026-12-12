@@ -182,26 +182,6 @@ enum Theme {
     }
 }
 
-// MARK: - Geçiş dönemi (Faz 3'te `themeCard()` ile değiştirilecek)
-
-/// Yuvarlak köşeli, kenarlıklı kart/kutu görünümü.
-struct InkBorder: ViewModifier {
-    var lineWidth: CGFloat = 2
-
-    func body(content: Content) -> some View {
-        content
-            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.paper))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.ink, lineWidth: lineWidth))
-    }
-}
-
-extension View {
-    func inkBordered(lineWidth: CGFloat = 2) -> some View {
-        modifier(InkBorder(lineWidth: lineWidth))
-    }
-}
-
 // MARK: - Renk yardımcıları
 
 extension Color {

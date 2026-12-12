@@ -111,14 +111,14 @@ struct PaywallView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("開門")
-                .font(Theme.display(48))
+                .font(Theme.japanese(48, weight: .bold))
                 .foregroundStyle(Theme.accent)
             Text(L10n.proName.uppercased())
                 .font(.caption.weight(.heavy))
                 .tracking(2)
                 .foregroundStyle(Theme.secondaryInk)
             Text(L10n.paywallHeadline)
-                .font(Theme.display(34))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -132,7 +132,7 @@ struct PaywallView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .inkBordered()
+        .themeSurface()
     }
 
     private func benefitRow(_ icon: String, _ text: String) -> some View {
@@ -164,7 +164,7 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(planTitle(plan))
-                            .font(Theme.heading(18))
+                            .themeFont(.cardTitle)
                             .foregroundStyle(Theme.ink)
                         if plan == .yearly {
                             Text(L10n.planBestValue)
@@ -185,7 +185,7 @@ struct PaywallView: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(product.displayPrice)
-                        .font(Theme.heading(18))
+                        .themeFont(.cardTitle)
                         .foregroundStyle(Theme.ink)
                     Text(planSuffix(plan))
                         .font(.caption)
@@ -330,10 +330,10 @@ struct PaywallView: View {
     private var activeContent: some View {
         VStack(spacing: 20) {
             Text("開門")
-                .font(Theme.display(64))
+                .font(Theme.japanese(64, weight: .bold))
                 .foregroundStyle(Theme.accent)
             Text(L10n.proActiveTitle)
-                .font(Theme.display(30))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
             Text(L10n.proActiveSubtitle)
                 .font(.body)
@@ -346,7 +346,7 @@ struct PaywallView: View {
             if case .pro(let plan, let expiresAt) = subscription.entitlement {
                 VStack(spacing: 4) {
                     Text(planTitle(plan))
-                        .font(Theme.heading(18))
+                        .themeFont(.cardTitle)
                     if let expiresAt {
                         Text(L10n.renewsOn(expiresAt.formatted(date: .abbreviated, time: .omitted)))
                             .font(.footnote)
@@ -355,7 +355,7 @@ struct PaywallView: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity)
-                .inkBordered()
+                .themeSurface()
 
                 Button(L10n.manageSubscription) {
                     showManageSubscriptions = true

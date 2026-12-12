@@ -62,20 +62,9 @@ extension Theme {
 
     /// Japonca metin (kana, kanji, 開門 logosu). Marka fontunda Japonca karakter yok;
     /// sistem Japonca fontu (Hiragino Sans) kullanılır ve Dynamic Type ile ölçeklenir.
-    static func japanese(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo textStyle: Font.TextStyle = .largeTitle) -> Font {
-        .custom("Hiragino Sans", size: size, relativeTo: textStyle).weight(weight)
-    }
-
-    // MARK: - Geçiş dönemi (Faz 3'te `themeFont` ile değiştirilecek)
-
-    /// Eski büyük başlık fontu. Yeni kodda `.themeFont(.pageTitle)` kullanılır.
-    static func display(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .bold, design: .rounded)
-    }
-
-    /// Eski ara başlık fontu. Yeni kodda `.themeFont(.sectionTitle)` veya `.cardTitle` kullanılır.
-    static func heading(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .semibold, design: .rounded)
+    /// `relativeTo` verilmezse boyuta en yakın Dynamic Type stili seçilir.
+    static func japanese(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo textStyle: Font.TextStyle? = nil) -> Font {
+        .custom("Hiragino Sans", size: size, relativeTo: textStyle ?? Font.TextStyle.closest(to: size)).weight(weight)
     }
 }
 
@@ -92,6 +81,22 @@ private struct ThemeFontModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.font(Theme.font(style, dynamicTypeSize: dynamicTypeSize))
+    }
+}
+
+extension Font.TextStyle {
+    /// Verilen punto boyutuna en yakın Dynamic Type stili (ölçekleme eğrisi için).
+    static func closest(to size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case 34...: .largeTitle
+        case 28..<34: .title
+        case 22..<28: .title2
+        case 20..<22: .title3
+        case 17..<20: .body
+        case 15..<17: .subheadline
+        case 13..<15: .footnote
+        default: .caption
+        }
     }
 }
 

@@ -56,7 +56,7 @@ struct KanjiLevelSelectionView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(level.rawValue) Kanji's")
-                    .font(Theme.heading(19))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
 
                 Text(isUnlocked ? "\(counts.kanji) kanji" : "Kilitli • \(level.subtitle)")
@@ -75,7 +75,7 @@ struct KanjiLevelSelectionView: View {
             }
         }
         .padding()
-        .inkBordered()
+        .themeSurface()
         .opacity(isUnlocked ? 1 : 0.6)
     }
 }

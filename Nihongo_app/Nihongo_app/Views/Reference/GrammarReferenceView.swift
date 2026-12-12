@@ -34,7 +34,7 @@ struct GrammarReferenceView: View {
             .padding(.bottom, 90)
         }
         .scrollIndicators(.hidden)
-        .background(Theme.paper)
+        // Zemin, Sözlük ekranının `themeScreenBackground()`'ından gelir.
         .tint(Theme.accent)
     }
 
@@ -80,7 +80,7 @@ struct GrammarReferenceView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.category.displayName)
-                    .font(Theme.heading(19))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(Theme.ink)
                 Text(subtitle)
                     .font(.subheadline)
@@ -94,7 +94,7 @@ struct GrammarReferenceView: View {
                 .foregroundStyle(Theme.secondaryInk)
         }
         .padding(16)
-        .inkBordered()
+        .themeSurface()
     }
 
     // MARK: - Subtitles

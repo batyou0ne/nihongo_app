@@ -112,7 +112,7 @@ struct ReviewListView: View {
             Text("🎉")
                 .font(.system(size: 44))
             Text(L10n.reviewEmptyTitle)
-                .font(Theme.display(28))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
             Text(L10n.reviewEmptyMessage)
                 .font(.subheadline)
@@ -134,7 +134,7 @@ struct ReviewListView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(kind.displayName) (\(items.count))")
-                        .font(Theme.display(24))
+                        .themeFont(.sectionTitle)
                         .foregroundStyle(Theme.ink)
                     Spacer()
                     Button {
@@ -165,7 +165,7 @@ struct ReviewListView: View {
         return HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.prompt)
-                    .font(Theme.heading(26))
+                    .font(Theme.japanese(26, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -191,14 +191,15 @@ struct ReviewListView: View {
             } label: {
                 Text(L10n.learnedButton)
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Theme.paper)
+                    .foregroundStyle(Theme.onInk)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(Theme.ink)
+                    .clipShape(Capsule())
             }
         }
         .padding(12)
-        .inkBordered()
+        .themeSurface()
     }
 
     /// Gramer konuları FlashcardItem değil (ders + pratik akışı farklı), bu yüzden
@@ -212,7 +213,7 @@ struct ReviewListView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Gramer (\(points.count))")
-                        .font(Theme.display(24))
+                        .themeFont(.sectionTitle)
                         .foregroundStyle(Theme.ink)
                     Spacer()
                     Button {
@@ -232,7 +233,7 @@ struct ReviewListView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text(point.pattern)
-                                .font(Theme.heading(20))
+                                .font(Theme.japanese(20, weight: .semibold))
                                 .foregroundStyle(Theme.accent)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
@@ -260,14 +261,15 @@ struct ReviewListView: View {
                         } label: {
                             Text(L10n.learnedButton)
                                 .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(Theme.paper)
+                                .foregroundStyle(Theme.onInk)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
                                 .background(Theme.ink)
+                    .clipShape(Capsule())
                         }
                     }
                     .padding(12)
-                    .inkBordered()
+                    .themeSurface()
                 }
             }
         }

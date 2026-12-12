@@ -133,10 +133,10 @@ struct UserBubble: View {
             
             Text(message.text)
                 .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(Theme.paper)
+                .foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Theme.accent)
+                .background(Theme.accentFill)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
         }
         .padding(.horizontal)

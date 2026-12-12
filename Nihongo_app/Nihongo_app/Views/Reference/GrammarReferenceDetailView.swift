@@ -47,7 +47,7 @@ struct GrammarReferenceDetailView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(point.pattern)
-                        .font(Theme.display(34))
+                        .font(Theme.japanese(34, weight: .bold))
                         .foregroundStyle(accentColor)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
@@ -60,7 +60,7 @@ struct GrammarReferenceDetailView: View {
             }
 
             Text(point.title)
-                .font(Theme.heading(20))
+                .themeFont(.sectionTitle)
                 .foregroundStyle(Theme.ink)
 
             Text(point.explanation)
@@ -95,14 +95,14 @@ struct GrammarReferenceDetailView: View {
                 .foregroundStyle(Theme.secondaryInk)
 
             Text(point.formula)
-                .font(Theme.heading(17))
+                .font(Theme.japanese(17, weight: .semibold))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .inkBordered()
+        .themeSurface()
     }
 
     // MARK: - Examples
@@ -110,14 +110,14 @@ struct GrammarReferenceDetailView: View {
     private var examplesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Örnek Cümleler", systemImage: "quote.opening")
-                .font(Theme.display(18))
+                .themeFont(.sectionTitle)
                 .foregroundStyle(Theme.ink)
 
             ForEach(point.examples, id: \.japanese) { example in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(example.japanese)
-                            .font(Theme.heading(18))
+                            .font(Theme.japanese(18, weight: .semibold))
                             .foregroundStyle(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
@@ -143,7 +143,7 @@ struct GrammarReferenceDetailView: View {
                         .padding(.top, 2)
                 }
                 .padding(14)
-                .inkBordered()
+                .themeSurface()
             }
         }
     }

@@ -80,7 +80,7 @@ struct GrammarCategoryListView: View {
         HStack(spacing: 14) {
             // Pattern badge
             Text(point.pattern)
-                .font(Theme.heading(18))
+                .font(Theme.japanese(18, weight: .semibold))
                 .foregroundStyle(accentColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -88,7 +88,7 @@ struct GrammarCategoryListView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(point.title)
-                    .font(Theme.heading(15))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 Text(point.romaji)
@@ -112,7 +112,7 @@ struct GrammarCategoryListView: View {
                 .foregroundStyle(Theme.secondaryInk)
         }
         .padding(14)
-        .inkBordered()
+        .themeSurface()
     }
 
     // MARK: - Empty State
@@ -123,7 +123,7 @@ struct GrammarCategoryListView: View {
                 .font(.system(size: 36))
                 .foregroundStyle(Theme.secondaryInk)
             Text("'\(searchText)' için sonuç yok")
-                .font(Theme.heading(16))
+                .themeFont(.cardTitle)
                 .foregroundStyle(Theme.secondaryInk)
         }
         .frame(maxWidth: .infinity)

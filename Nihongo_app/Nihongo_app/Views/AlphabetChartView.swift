@@ -84,13 +84,13 @@ struct AlphabetChartView: View {
                                     }
                                 } label: {
                                     Text(label)
-                                        .font(Theme.heading(13))
-                                        .foregroundStyle(selectedKanjiPart == partIndex ? Theme.paper : Theme.ink)
+                                        .themeFont(.label)
+                                        .foregroundStyle(selectedKanjiPart == partIndex ? Theme.onAccent : Theme.ink)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
                                         .background(
                                             Capsule()
-                                                .fill(selectedKanjiPart == partIndex ? Theme.accent : Theme.paper)
+                                                .fill(selectedKanjiPart == partIndex ? Theme.accentFill : Theme.surface)
                                         )
                                         .overlay(
                                             Capsule()
@@ -110,13 +110,13 @@ struct AlphabetChartView: View {
                                 }
                             } label: {
                                 Text(category.title)
-                                    .font(Theme.heading(13))
-                                    .foregroundStyle(selectedCategory == category ? Theme.paper : Theme.ink)
+                                    .themeFont(.label)
+                                    .foregroundStyle(selectedCategory == category ? Theme.onAccent : Theme.ink)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
                                     .background(
                                         Capsule()
-                                            .fill(selectedCategory == category ? Theme.accent : Theme.paper)
+                                            .fill(selectedCategory == category ? Theme.accentFill : Theme.surface)
                                     )
                                     .overlay(
                                         Capsule()
@@ -135,12 +135,12 @@ struct AlphabetChartView: View {
                 if let kanji = lastTappedKanji {
                     HStack(spacing: 12) {
                         Text(kanji.character)
-                            .font(Theme.display(30))
+                            .font(Theme.japanese(30, weight: .bold))
                             .foregroundStyle(Theme.accent)
                         
                         VStack(alignment: .leading, spacing: 3) {
                             Text(kanji.meaning)
-                                .font(Theme.heading(15))
+                                .themeFont(.cardTitle)
                                 .foregroundStyle(Theme.ink)
                                 .lineLimit(1)
                             
@@ -167,18 +167,18 @@ struct AlphabetChartView: View {
                                 Image(systemName: "speaker.wave.2.fill")
                                 Text("Dinle")
                             }
-                            .font(Theme.heading(13))
-                            .foregroundStyle(Theme.paper)
+                            .themeFont(.label)
+                            .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(Theme.accent))
+                            .background(Capsule().fill(Theme.accentFill))
                         }
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(
                         RoundedRectangle(cornerRadius: 14)
-                            .fill(Theme.paper)
+                            .fill(Theme.surface)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 14)
                                     .strokeBorder(Theme.accent.opacity(0.3), lineWidth: 1.5)
@@ -201,12 +201,12 @@ struct AlphabetChartView: View {
                 if let item = lastTappedItem {
                     HStack(spacing: 12) {
                         Text(item.character)
-                            .font(Theme.display(28))
+                            .font(Theme.japanese(28, weight: .bold))
                             .foregroundStyle(Theme.accent)
                         
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.romaji)
-                                .font(Theme.heading(15))
+                                .themeFont(.cardTitle)
                                 .foregroundStyle(Theme.ink)
                             Text(item.pronunciation)
                                 .font(.caption)
@@ -222,18 +222,18 @@ struct AlphabetChartView: View {
                                 Image(systemName: "speaker.wave.2.fill")
                                 Text("Dinle")
                             }
-                            .font(Theme.heading(13))
-                            .foregroundStyle(Theme.paper)
+                            .themeFont(.label)
+                            .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(Theme.accent))
+                            .background(Capsule().fill(Theme.accentFill))
                         }
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(
                         RoundedRectangle(cornerRadius: 14)
-                            .fill(Theme.paper)
+                            .fill(Theme.surface)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 14)
                                     .strokeBorder(Theme.accent.opacity(0.3), lineWidth: 1.5)
@@ -276,7 +276,7 @@ struct AlphabetChartView: View {
                     
                     ForEach(columnHeaders, id: \.self) { header in
                         Text(header.uppercased())
-                            .font(Theme.heading(13))
+                            .themeFont(.label)
                             .foregroundStyle(Theme.secondaryInk)
                             .frame(maxWidth: .infinity)
                     }
@@ -290,7 +290,7 @@ struct AlphabetChartView: View {
                             HStack(spacing: 8) {
                                 // Satır etiketi (ör. K, S, T)
                                 Text(row.header)
-                                    .font(Theme.heading(12))
+                                    .themeFont(.label)
                                     .foregroundStyle(Theme.secondaryInk)
                                     .frame(width: 24, alignment: .center)
                                 
@@ -305,11 +305,11 @@ struct AlphabetChartView: View {
                                     } else {
                                         // Boşluk hücresi
                                         RoundedRectangle(cornerRadius: 12)
-                                            .fill(Theme.paper.opacity(0.3))
+                                            .fill(Color.clear)
                                             .frame(height: 66)
                                             .overlay(
                                                 RoundedRectangle(cornerRadius: 12)
-                                                    .strokeBorder(Theme.ink.opacity(0.05), style: StrokeStyle(lineWidth: 1, dash: [4]))
+                                                    .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [4]))
                                             )
                                     }
                                 }
@@ -320,7 +320,7 @@ struct AlphabetChartView: View {
                 }
             }
         }
-        .background(Theme.paper)
+        // Zemin, üst ekrandaki `themeScreenBackground()`'dan gelir.
         .onAppear {
             if allKanji.isEmpty {
                 allKanji = ContentStore.loadKanji(level: "N5")
@@ -620,18 +620,18 @@ private struct AlphabetCellView: View {
         Button(action: onTap) {
             VStack(spacing: 4) {
                 Text(item.character)
-                    .font(Theme.display(24))
+                    .font(Theme.japanese(24, weight: .bold))
                     .foregroundStyle(isCurrentlyPlaying ? Theme.accent : Theme.ink)
                 
                 Text(item.romaji)
-                    .font(Theme.heading(12))
+                    .themeFont(.label)
                     .foregroundStyle(isCurrentlyPlaying ? Theme.accent : Theme.secondaryInk)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 66)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isCurrentlyPlaying ? Theme.accent.opacity(0.12) : Theme.paper)
+                    .fill(isCurrentlyPlaying ? Theme.accent.opacity(0.12) : Theme.surface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
@@ -660,7 +660,7 @@ private struct KanjiCellView: View {
         Button(action: onTap) {
             VStack(spacing: 3) {
                 Text(kanji.character)
-                    .font(Theme.display(24))
+                    .font(Theme.japanese(24, weight: .bold))
                     .foregroundStyle(isCurrentlyPlaying ? Theme.accent : Theme.ink)
                 
                 Text(kanji.meaning)
@@ -679,7 +679,7 @@ private struct KanjiCellView: View {
             .frame(height: 72)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isCurrentlyPlaying ? Theme.accent.opacity(0.12) : Theme.paper)
+                    .fill(isCurrentlyPlaying ? Theme.accent.opacity(0.12) : Theme.surface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)

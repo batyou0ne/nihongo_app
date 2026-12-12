@@ -49,13 +49,13 @@ struct AccountView: View {
                 .padding(.bottom, 12)
 
             Text(L10n.accountTitle)
-                .font(Theme.display(32))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
                 .padding(.bottom, 24)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text(displayName)
-                    .font(Theme.heading(22))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
 
                 if let email = AuthService.shared.currentUser?.email {
@@ -84,7 +84,7 @@ struct AccountView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.languageSettingsTitle)
-                    .font(Theme.heading(20))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
 
                 Text(L10n.languageSettingsSubtitle)
@@ -103,7 +103,7 @@ struct AccountView: View {
             
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.notificationsTitle)
-                    .font(Theme.heading(20))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
                 
                 Toggle(L10n.dailyReminderToggle, isOn: $isDailyReminderEnabled)

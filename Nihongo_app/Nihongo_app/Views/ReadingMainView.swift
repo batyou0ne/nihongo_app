@@ -22,10 +22,7 @@ struct ReadingMainView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(L10n.readingTitle)
-                    .font(Theme.display(36))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.top, 10)
+                PageHeader(L10n.readingTitle)
 
                 // Seviye Seçim Barı (N5 - N1)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -53,11 +50,11 @@ struct ReadingMainView: View {
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 8)
-                                .background(isSelected ? Theme.accent : Theme.paper)
-                                .foregroundStyle(isSelected ? Theme.paper : (isUnlocked ? Theme.ink : Theme.secondaryInk))
+                                .background(isSelected ? Theme.accentFill : Theme.surface)
+                                .foregroundStyle(isSelected ? Theme.onAccent : (isUnlocked ? Theme.ink : Theme.secondaryInk))
                                 .clipShape(Capsule())
                                 .overlay(
-                                    Capsule().strokeBorder(Theme.ink, lineWidth: isSelected ? 0 : 1.5)
+                                    Capsule().strokeBorder(Theme.hairline, lineWidth: isSelected ? 0 : 1)
                                 )
                                 .opacity(isUnlocked ? 1.0 : 0.6)
                             }
@@ -77,7 +74,7 @@ struct ReadingMainView: View {
                 } else {
                     ForEach(groupedStories, id: \.key) { group in
                         VStack(alignment: .leading, spacing: 12) {
-                            SectionLabel(group.key.displayName.uppercased())
+                            SectionHeader(group.key.displayName)
 
                             VStack(spacing: 12) {
                                 ForEach(group.value) { story in
@@ -92,7 +89,7 @@ struct ReadingMainView: View {
 
                                             VStack(alignment: .leading, spacing: 4) {
                                                 Text(story.title)
-                                                    .font(Theme.heading(18))
+                                                    .themeFont(.cardTitle)
                                                     .foregroundStyle(Theme.ink)
                                                     .multilineTextAlignment(.leading)
 
@@ -108,7 +105,7 @@ struct ReadingMainView: View {
                                                 .foregroundStyle(Theme.ink)
                                         }
                                         .padding(16)
-                                        .inkBordered()
+                                        .themeSurface()
                                     }
                                 }
                             }
@@ -117,9 +114,11 @@ struct ReadingMainView: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(.horizontal, Theme.Spacing.large)
+            .padding(.bottom, Theme.Spacing.xxLarge)
         }
-        .background(Theme.paper)
+        .scrollIndicators(.hidden)
+        .themeScreenBackground(showsGlow: false)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedLockedLevel) { level in
             LockedLevelInfoSheet(level: level)

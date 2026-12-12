@@ -73,7 +73,7 @@ struct AccountRequiredPrompt: View {
                 .accessibilityHidden(true)
 
             Text(L10n.accountRequiredTitle)
-                .font(Theme.display(28))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

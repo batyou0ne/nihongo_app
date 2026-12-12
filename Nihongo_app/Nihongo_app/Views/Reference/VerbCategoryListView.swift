@@ -61,7 +61,7 @@ struct VerbCategoryListView: View {
                 }
             }
             .padding(12)
-            .inkBordered(lineWidth: 1.5)
+            .themeField()
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 10)
@@ -138,14 +138,14 @@ struct VerbCategoryListView: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let kanji = verb.kanji {
                     Text(kanji)
-                        .font(Theme.heading(20))
+                        .font(Theme.japanese(20, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                     Text(verb.hiragana)
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryInk)
                 } else {
                     Text(verb.hiragana)
-                        .font(Theme.heading(20))
+                        .font(Theme.japanese(20, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                 }
             }
@@ -172,7 +172,7 @@ struct VerbCategoryListView: View {
             }
         }
         .padding(14)
-        .inkBordered()
+        .themeSurface()
     }
 
     private func typeTag(_ type: VerbType) -> some View {
@@ -203,7 +203,7 @@ struct VerbCategoryListView: View {
                 .font(.system(size: 36))
                 .foregroundStyle(Theme.secondaryInk)
             Text("'\(searchText)' için sonuç yok")
-                .font(Theme.heading(16))
+                .themeFont(.cardTitle)
                 .foregroundStyle(Theme.secondaryInk)
         }
         .frame(maxWidth: .infinity)

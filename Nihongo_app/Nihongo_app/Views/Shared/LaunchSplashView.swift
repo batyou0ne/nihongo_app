@@ -5,7 +5,7 @@ struct LaunchSplashView: View {
     var body: some View {
         VStack(spacing: 18) {
             Text(L10n.appName)
-                .font(Theme.display(40))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
 
             ProgressView()

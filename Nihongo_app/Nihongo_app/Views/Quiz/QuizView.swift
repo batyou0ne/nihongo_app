@@ -84,7 +84,7 @@ struct QuizView<Item: QuizItem>: View {
             if let question = viewModel.currentQuestion {
                 VStack(spacing: 8) {
                     Text(question.prompt)
-                        .font(Theme.display(88))
+                        .font(Theme.japanese(88, weight: .bold))
                         .foregroundStyle(Theme.ink)
                     
                     if itemKind != .hiraganaCharacter && itemKind != .katakanaCharacter,
@@ -104,7 +104,7 @@ struct QuizView<Item: QuizItem>: View {
                     if showHint {
                         VStack(spacing: 4) {
                             Text(hint.sentence)
-                                .font(Theme.heading(20))
+                                .font(Theme.japanese(20, weight: .semibold))
                                 .foregroundStyle(Theme.accent)
                                 .multilineTextAlignment(.center)
                             Text(hint.translation)
@@ -192,7 +192,7 @@ struct QuizView<Item: QuizItem>: View {
             .padding()
             .background(optionBackground(isSelected: isSelected, isCorrectAnswer: isCorrectAnswer, showResult: showResult))
             .foregroundStyle(Theme.ink)
-            .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+            .themeTile()
         }
         .disabled(showResult)
         .onChange(of: viewModel.currentIndex) { _, _ in
@@ -201,7 +201,7 @@ struct QuizView<Item: QuizItem>: View {
     }
 
     private func optionBackground(isSelected: Bool, isCorrectAnswer: Bool, showResult: Bool) -> Color {
-        guard showResult else { return Theme.paper }
+        guard showResult else { return Theme.surface }
         if isCorrectAnswer { return .green.opacity(0.25) }
         if isSelected { return Theme.accent.opacity(0.25) }
         return Theme.paper
@@ -231,7 +231,7 @@ struct QuizView<Item: QuizItem>: View {
                 .font(.system(size: 56))
                 .foregroundStyle(Theme.accent)
             Text(L10n.scoreResult(score, total))
-                .font(Theme.heading(22))
+                .themeFont(.sectionTitle)
                 .foregroundStyle(Theme.ink)
             Button(L10n.finishButton) { dismiss() }
                 .buttonStyle(PrimaryButtonStyle())

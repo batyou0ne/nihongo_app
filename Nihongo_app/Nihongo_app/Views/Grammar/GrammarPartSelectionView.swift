@@ -43,7 +43,7 @@ struct GrammarPartSelectionView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         HStack(spacing: 8) {
                                             Text("Ünite \(unit.id): \(unit.title)")
-                                                .font(Theme.display(24))
+                                                .themeFont(.sectionTitle)
                                                 .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
 
                                             if isUnitComplete {
@@ -159,7 +159,7 @@ struct GrammarPartSelectionView: View {
 
         return HStack(spacing: 14) {
             Text(point.pattern)
-                .font(Theme.heading(20))
+                .font(Theme.japanese(20, weight: .semibold))
                 .foregroundStyle(isUnlocked ? Theme.accent : Theme.secondaryInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -167,7 +167,7 @@ struct GrammarPartSelectionView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(point.title)
-                    .font(Theme.heading(16))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
                     .lineLimit(1)
                 Text(point.romaji)
@@ -191,8 +191,8 @@ struct GrammarPartSelectionView: View {
             }
         }
         .padding()
-        .background(done ? Color.green.opacity(0.12) : Theme.paper)
-        .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+        .background(done ? Color.green.opacity(0.12) : Theme.surface)
+        .themeTile()
     }
 }
 

@@ -29,7 +29,7 @@ struct SessionSummaryView: View {
                             .font(.system(size: 44))
                             .foregroundStyle(Theme.accent)
                         Text(L10n.sessionSummary)
-                            .font(Theme.display(32))
+                            .themeFont(.pageTitle)
                             .foregroundStyle(Theme.ink)
                     }
 
@@ -40,12 +40,12 @@ struct SessionSummaryView: View {
 
                     if wrongItems.isEmpty {
                         Text(L10n.perfectScore)
-                            .font(Theme.heading(17))
+                            .themeFont(.cardTitle)
                             .foregroundStyle(Theme.ink)
                     } else {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(L10n.wrongItemsTitle)
-                                .font(Theme.heading(19))
+                                .themeFont(.cardTitle)
                                 .foregroundStyle(Theme.ink)
 
                             VStack(spacing: 10) {
@@ -78,7 +78,7 @@ struct SessionSummaryView: View {
     private func statBox(value: Int, label: String) -> some View {
         VStack(spacing: 4) {
             Text("\(value)")
-                .font(Theme.display(32))
+                .themeFont(.statNumber)
                 .foregroundStyle(Theme.accent)
             Text(label)
                 .font(.subheadline)
@@ -86,13 +86,13 @@ struct SessionSummaryView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .inkBordered()
+        .themeSurface()
     }
 
     private func wrongItemRow(_ item: SessionSummaryItem) -> some View {
         HStack(spacing: 14) {
             Text(item.prompt)
-                .font(Theme.heading(26))
+                .font(Theme.japanese(26, weight: .semibold))
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -107,11 +107,11 @@ struct SessionSummaryView: View {
             Spacer()
 
             Text("\(item.wrongCount)×")
-                .font(Theme.heading(17))
+                .themeFont(.cardTitle)
                 .foregroundStyle(Theme.accent)
         }
         .padding(12)
-        .inkBordered()
+        .themeSurface()
     }
 }
 

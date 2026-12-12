@@ -3,25 +3,64 @@ import SwiftUI
 // MARK: - Kart yüzeyi
 
 /// Kenarlıksız kart: yüzey zemin, 20 pt köşe, ince ayırıcı çizgi ve açık modda yumuşak gölge.
-/// Eski `inkBordered()` yerine kullanılır.
+/// Uygulamanın standart kartı.
 struct ThemeCardModifier: ViewModifier {
     var padding: CGFloat = Theme.Spacing.medium
     var cornerRadius: CGFloat = Theme.Radius.medium
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .themeSurface(cornerRadius: cornerRadius)
+    }
+}
+
+/// Kart yüzeyi: beyaz (koyu modda gri) dolgu, ince çizgi ve yumuşak gölge.
+/// İç boşluk ve genişlik çağırana kalır; hazır boşluk için `themeCard()`.
+struct ThemeSurfaceModifier: ViewModifier {
+    var cornerRadius: CGFloat = Theme.Radius.medium
+    var showsShadow: Bool = true
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        content
             .background(Theme.surface, in: shape)
+            .clipShape(shape)
             .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
-            .shadow(color: Theme.shadow, radius: Theme.Elevation.cardRadius, y: Theme.Elevation.cardY)
+            .shadow(color: showsShadow ? Theme.shadow : .clear, radius: Theme.Elevation.cardRadius, y: Theme.Elevation.cardY)
+    }
+}
+
+/// Seçenek kutusu ve küçük düğme kenarı: kendi zemini korunur, küçük köşe ve ince çizgi eklenir.
+struct ThemeTileModifier: ViewModifier {
+    var cornerRadius: CGFloat = Theme.Radius.small
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        content
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
+            .contentShape(shape)
     }
 }
 
 extension View {
     func themeCard(padding: CGFloat = Theme.Spacing.medium, cornerRadius: CGFloat = Theme.Radius.medium) -> some View {
         modifier(ThemeCardModifier(padding: padding, cornerRadius: cornerRadius))
+    }
+
+    func themeSurface(cornerRadius: CGFloat = Theme.Radius.medium) -> some View {
+        modifier(ThemeSurfaceModifier(cornerRadius: cornerRadius))
+    }
+
+    /// Metin alanı ve arama çubuğu zemini: gölgesiz, küçük köşe.
+    func themeField() -> some View {
+        modifier(ThemeSurfaceModifier(cornerRadius: Theme.Radius.small, showsShadow: false))
+    }
+
+    func themeTile(cornerRadius: CGFloat = Theme.Radius.small) -> some View {
+        modifier(ThemeTileModifier(cornerRadius: cornerRadius))
     }
 }
 

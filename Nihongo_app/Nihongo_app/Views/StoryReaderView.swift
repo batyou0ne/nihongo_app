@@ -38,11 +38,11 @@ struct StoryReaderView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 Text(story.title)
-                    .font(Theme.display(28))
+                    .themeFont(.pageTitle)
                     .foregroundStyle(Theme.ink)
                 
                 Text(continuousText)
-                    .font(Theme.heading(22))
+                    .font(Theme.japanese(22, weight: .semibold))
                     .lineSpacing(12)
                     .tint(Theme.ink)
                     .environment(\.openURL, OpenURLAction { url in
@@ -60,7 +60,7 @@ struct StoryReaderView: View {
                 
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L10n.storyVocabulary)
-                        .font(Theme.heading(18))
+                        .themeFont(.cardTitle)
                         .foregroundStyle(Theme.secondaryInk)
                     
                     ForEach(allVocabulary, id: \.self) { vocab in
@@ -85,8 +85,8 @@ struct StoryReaderView: View {
                         .font(.system(size: 17, weight: .bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Theme.accent)
-                        .foregroundStyle(Theme.paper)
+                        .background(Theme.accentFill)
+                        .foregroundStyle(Theme.onAccent)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .padding(.top, 16)
@@ -142,7 +142,7 @@ struct SentenceDetailPopup: View {
                     // Orijinal Metin & Ses
                     HStack(alignment: .top) {
                         Text(sentence.japaneseText)
-                            .font(Theme.heading(26))
+                            .font(Theme.japanese(26, weight: .semibold))
                             .foregroundStyle(Theme.ink)
                             .lineSpacing(8)
                         
@@ -184,7 +184,7 @@ struct SentenceDetailPopup: View {
                     // Kelimeler
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L10n.keyVocabulary)
-                            .font(Theme.heading(18))
+                            .themeFont(.cardTitle)
                             .foregroundStyle(Theme.ink)
                         
                         if sentence.vocabulary.isEmpty {

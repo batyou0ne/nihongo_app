@@ -65,7 +65,7 @@ struct LessonCompleteView: View {
                 .padding(.bottom, 32)
 
                 Text(title)
-                    .font(Theme.heading(22))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                     .opacity(titleIn ? 1 : 0)
@@ -73,12 +73,12 @@ struct LessonCompleteView: View {
                     .padding(.bottom, 8)
 
                 CountingText(value: xpValue)
-                    .font(Theme.display(36))
+                    .themeFont(.statNumber)
                     .foregroundStyle(Theme.ink)
                     .padding(.bottom, 12)
 
                 Text(L10n.streakText(streak))
-                    .font(Theme.heading(14))
+                    .themeFont(.label)
                     .foregroundStyle(ringColor)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
@@ -93,7 +93,7 @@ struct LessonCompleteView: View {
                     onContinue()
                 } label: {
                     Text(ctaTitle)
-                        .font(Theme.heading(17))
+                        .themeFont(.cardTitle)
                         .foregroundStyle(Theme.paper)
                         .frame(maxWidth: .infinity)
                         .frame(height: 54)
