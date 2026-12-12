@@ -167,6 +167,7 @@ struct ScenarioChatView: View {
                             .strokeBorder(isWrong ? Theme.error : (isSelected ? Theme.accentFill : Theme.hairline), lineWidth: 1)
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .answerResult(isWrong ? .wrong : .none)
                 }
                 .disabled(showFeedback && isSelected)
             }

@@ -115,6 +115,7 @@ struct DictionaryView: View {
                             .font(.title2)
                             .foregroundStyle(Theme.accent)
                     }
+                    .accessibilityLabel(L10n.listenButton)
                 }
                 .padding(.vertical, 8)
                 .listRowBackground(Color.clear)

@@ -214,7 +214,6 @@ struct VocabularyPartSelectionView: View {
         }
         .padding(14)
         .themeSurface()
-        .opacity(isUnlocked ? 1 : 0.6)
     }
 }
 

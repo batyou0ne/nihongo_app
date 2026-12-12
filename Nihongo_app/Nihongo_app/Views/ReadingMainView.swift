@@ -56,7 +56,6 @@ struct ReadingMainView: View {
                                 .overlay(
                                     Capsule().strokeBorder(Theme.hairline, lineWidth: isSelected ? 0 : 1)
                                 )
-                                .opacity(isUnlocked ? 1.0 : 0.6)
                             }
                         }
                     }

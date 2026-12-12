@@ -27,12 +27,8 @@ struct GrammarLessonView: View {
                         onNext?()
                     } label: {
                         Text("Anladım, Devam Et →")
-                            .font(.system(size: 17, weight: .bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Theme.ink)
-                            .foregroundStyle(Theme.onInk)
                     }
+                    .buttonStyle(.themePrimary)
                     .padding(.top, 4)
                 } else {
                     NavigationLink {
@@ -41,12 +37,8 @@ struct GrammarLessonView: View {
                         }
                     } label: {
                         Text("Pratiğe geç →")
-                            .font(.system(size: 17, weight: .bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Theme.ink)
-                            .foregroundStyle(Theme.onInk)
                     }
+                    .buttonStyle(.themePrimary)
                     .padding(.top, 4)
                 }
             }
@@ -146,6 +138,7 @@ struct GrammarLessonView: View {
                             Image(systemName: "speaker.wave.2.fill")
                                 .foregroundStyle(Theme.accent)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                     Text(example.romaji)
                         .font(.subheadline)

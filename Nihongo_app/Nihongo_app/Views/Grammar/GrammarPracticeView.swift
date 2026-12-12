@@ -319,15 +319,17 @@ struct GrammarPracticeView: View {
             registerAnswer(correct: isCorrect)
         } label: {
             Text(option)
-                .font(.system(size: 17, weight: .bold))
+                .font(Theme.japanese(17, weight: .bold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-                .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity)
-                .frame(height: 60)
+                // Sağdaki ✓/✕ simgesine yer kalsın.
+                .padding(.horizontal, Theme.Spacing.xLarge)
+                .padding(.vertical, Theme.Spacing.small)
+                .frame(maxWidth: .infinity, minHeight: 60)
                 .background(choiceBackground(isSelected: isSelected, isCorrect: isCorrect))
                 .foregroundStyle(choiceForeground(isSelected: isSelected, isCorrect: isCorrect))
+                .answerResult(choiceResult(isSelected: isSelected, isCorrect: isCorrect))
                 .themeTile()
         }
         .disabled(isChoiceLocked)
@@ -338,6 +340,12 @@ struct GrammarPracticeView: View {
         if isCorrect { return Theme.success }
         if isSelected { return Theme.error }
         return Theme.surface
+    }
+
+    private func choiceResult(isSelected: Bool, isCorrect: Bool) -> AnswerResult {
+        guard isChoiceLocked else { return .none }
+        if isCorrect { return .correct }
+        return isSelected ? .wrong : .none
     }
 
     private func choiceForeground(isSelected: Bool, isCorrect: Bool) -> Color {

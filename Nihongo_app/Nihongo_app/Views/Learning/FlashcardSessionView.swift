@@ -417,6 +417,7 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
                             Image(systemName: "speaker.wave.2.fill")
                                 .foregroundStyle(accentColor)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                 }
             }

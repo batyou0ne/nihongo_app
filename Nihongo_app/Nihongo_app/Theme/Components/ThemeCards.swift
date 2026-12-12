@@ -149,6 +149,12 @@ struct HeroCard: View {
             .shadow(color: Theme.accentFill.opacity(0.28), radius: 15, y: 10)
         }
         .buttonStyle(.themeCard)
+        // VoiceOver: "Kaldığın yer: Hiragana, 5/46, düğme. Devam et."
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(eyebrow.capitalized(with: L10n.locale)): \(title)")
+        .accessibilityValue(value + (valueSuffix ?? ""))
+        .accessibilityHint(actionTitle)
+        .accessibilityAddTraits(.isButton)
     }
 
     private var valueRow: some View {
@@ -427,7 +433,11 @@ struct StreakDays: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.streakWeekSummary(
+            studied: days.filter(\.isStudied).count,
+            total: days.count
+        ))
     }
 }
 
@@ -492,5 +502,56 @@ struct Sparkline: View {
                 if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
             }
         }
+    }
+}
+
+// MARK: - Cevap sonucu
+
+/// Cevap seçeneğinin sonucu. Renk tek başına anlam taşımasın diye doğru ve yanlış
+/// seçenekte ✓ / ✕ simgesi gösterilir ve VoiceOver sonucu okur.
+enum AnswerResult {
+    case none, correct, wrong
+
+    var systemImage: String? {
+        switch self {
+        case .none: nil
+        case .correct: "checkmark.circle.fill"
+        case .wrong: "xmark.circle.fill"
+        }
+    }
+
+    var accessibilityText: String {
+        switch self {
+        case .none: ""
+        case .correct: L10n.answerCorrect
+        case .wrong: L10n.answerWrong
+        }
+    }
+}
+
+private struct AnswerResultModifier: ViewModifier {
+    let result: AnswerResult
+    let tint: Color
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .topTrailing) {
+                if let symbol = result.systemImage {
+                    Image(systemName: symbol)
+                        .font(.system(size: min(iconSize, 22), weight: .bold))
+                        .foregroundStyle(tint)
+                        .padding(Theme.Spacing.xSmall)
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityValue(result.accessibilityText)
+    }
+}
+
+extension View {
+    /// Seçenek kutusunun köşesine sonuç simgesi koyar. `tint`, kutunun zeminine göre seçilir.
+    func answerResult(_ result: AnswerResult, tint: Color = Theme.onAccent) -> some View {
+        modifier(AnswerResultModifier(result: result, tint: tint))
     }
 }

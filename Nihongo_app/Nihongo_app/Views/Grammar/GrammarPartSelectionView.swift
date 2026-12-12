@@ -94,7 +94,6 @@ struct GrammarPartSelectionView: View {
                                     }
                                 }
                             }
-                            .opacity(isUnlocked ? 1 : 0.6)
                         }
                     }
                     .padding(20)

@@ -96,6 +96,7 @@ struct QuizView<Item: QuizItem>: View {
                                 .font(.title)
                                 .foregroundStyle(accentColor)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                 }
                 .padding(.top, 24)
@@ -184,8 +185,12 @@ struct QuizView<Item: QuizItem>: View {
                 Spacer()
                 if showResult && isCorrectAnswer {
                     Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Theme.successText)
+                        .accessibilityHidden(true)
                 } else if showResult && isSelected {
                     Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Theme.errorText)
+                        .accessibilityHidden(true)
                 }
             }
             .font(.system(size: 17, weight: .bold))
@@ -193,6 +198,10 @@ struct QuizView<Item: QuizItem>: View {
             .background(optionBackground(isSelected: isSelected, isCorrectAnswer: isCorrectAnswer, showResult: showResult))
             .foregroundStyle(Theme.ink)
             .themeTile()
+            .accessibilityValue(
+                showResult && isCorrectAnswer ? L10n.answerCorrect
+                    : (showResult && isSelected ? L10n.answerWrong : "")
+            )
         }
         .disabled(showResult)
         .onChange(of: viewModel.currentIndex) { _, _ in

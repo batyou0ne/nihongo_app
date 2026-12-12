@@ -164,14 +164,17 @@ struct GatewayExamView: View {
 
         var bgColor = Theme.surface
         var fgColor = Theme.ink
+        var result = AnswerResult.none
 
         if showResult {
             if isCorrectChoice {
                 bgColor = Theme.success
                 fgColor = Theme.onAccent
+                result = .correct
             } else if isSelected {
                 bgColor = Theme.error
                 fgColor = Theme.onAccent
+                result = .wrong
             }
         }
 
@@ -179,15 +182,17 @@ struct GatewayExamView: View {
             submitAnswer(option, question: question)
         } label: {
             Text(option)
-                .font(.system(size: 16, weight: .bold))
+                .themeFont(.cardTitle)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity)
-                .frame(height: 64)
+                // Sağdaki ✓/✕ simgesine yer kalsın.
+                .padding(.horizontal, Theme.Spacing.xLarge)
+                .padding(.vertical, Theme.Spacing.small)
+                .frame(maxWidth: .infinity, minHeight: 64)
                 .background(bgColor)
                 .foregroundStyle(fgColor)
+                .answerResult(result)
                 .themeTile()
         }
         .disabled(selectedOption != nil)

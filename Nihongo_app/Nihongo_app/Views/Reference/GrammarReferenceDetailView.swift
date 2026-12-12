@@ -128,6 +128,7 @@ struct GrammarReferenceDetailView: View {
                                 .foregroundStyle(accentColor)
                                 .font(.subheadline)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                     if let hira = example.hiragana {
                         Text(hira)

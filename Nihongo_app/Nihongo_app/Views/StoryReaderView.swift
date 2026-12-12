@@ -82,13 +82,8 @@ struct StoryReaderView: View {
                     showLessonComplete = true
                 } label: {
                     Text(L10n.completeStory)
-                        .font(.system(size: 17, weight: .bold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Theme.accentFill)
-                        .foregroundStyle(Theme.onAccent)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
+                .buttonStyle(.themeAccent)
                 .padding(.top, 16)
             }
             .padding(24)
@@ -155,6 +150,7 @@ struct SentenceDetailPopup: View {
                                 .font(.system(size: 32))
                                 .foregroundStyle(Theme.accent)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                     
                     Divider()

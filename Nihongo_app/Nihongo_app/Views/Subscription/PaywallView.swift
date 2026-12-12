@@ -32,7 +32,7 @@ struct PaywallView: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Theme.paper.ignoresSafeArea()
+            ThemeScreenBackground()
 
             ScrollView {
                 if subscription.isPro {
@@ -43,18 +43,10 @@ struct PaywallView: View {
             }
             .scrollIndicators(.hidden)
 
-            Button {
+            CircleIconButton(systemImage: "xmark", accessibilityLabel: L10n.closeButton) {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .heavy))
-                    .foregroundStyle(Theme.ink)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Theme.paper))
-                    .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
             }
-            .padding(16)
-            .accessibilityLabel(L10n.closeButton)
+            .padding(Theme.Spacing.medium)
         }
         .task {
             await subscription.loadProducts()
@@ -194,11 +186,15 @@ struct PaywallView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 16).fill(isSelected ? Theme.accent.opacity(0.08) : Theme.paper))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(isSelected ? Theme.accent : Theme.ink.opacity(0.35), lineWidth: isSelected ? 3 : 1.5)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
+                    .fill(isSelected ? Theme.Category.vermilion.background : Theme.surface)
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
+                    .strokeBorder(isSelected ? Theme.accentFill : Theme.hairline, lineWidth: isSelected ? 2 : 1)
+            )
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         .buttonStyle(.plain)
     }
@@ -239,7 +235,7 @@ struct PaywallView: View {
         } label: {
             ZStack {
                 if subscription.isPurchasing {
-                    ProgressView().tint(Theme.paper)
+                    ProgressView().tint(Theme.onInk)
                 } else {
                     Text(buttonTitle)
                 }

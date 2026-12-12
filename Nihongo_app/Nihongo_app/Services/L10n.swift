@@ -13,6 +13,15 @@ enum L10n {
     static func vocabularyWordCount(_ count: Int) -> String { lang == .turkish ? "\(count) kelime" : "\(count) words" }
     static func lockedLevelSubtitle(_ detail: String) -> String { lang == .turkish ? "Kilitli · \(detail)" : "Locked · \(detail)" }
 
+    /// Büyük/küçük harf dönüşümü ve tarih biçimi için dil yerel ayarı.
+    static var locale: Locale { Locale(identifier: lang == .turkish ? "tr_TR" : "en_US") }
+    /// Seri şeridinin VoiceOver özeti.
+    static func streakWeekSummary(studied: Int, total: Int) -> String {
+        lang == .turkish
+            ? "Son \(total) gün: \(studied) gün çalışıldı"
+            : "Last \(total) days: studied on \(studied)"
+    }
+
     // MARK: - Marka
     /// Logo (Japonca, çevrilmez).
     static var appLogo: String { "開門" }
@@ -260,6 +269,11 @@ enum L10n {
     // MARK: - Scenarios
     static var scenariosTitle: String { lang == .turkish ? "Senaryolar" : "Scenarios" }
     static var howToRespond: String { lang == .turkish ? "Nasıl cevap verirsin?" : "How would you respond?" }
+    /// Sesli okuma düğmesinin VoiceOver etiketi.
+    static var listenButton: String { lang == .turkish ? "Dinle" : "Listen" }
+    /// Seçenek kutusunun VoiceOver sonucu.
+    static var answerCorrect: String { lang == .turkish ? "Doğru cevap" : "Correct answer" }
+    static var answerWrong: String { lang == .turkish ? "Yanlış cevap" : "Wrong answer" }
     static var correctFeedback: String { lang == .turkish ? "Doğru!" : "Correct!" }
     static var wrongFeedback: String { lang == .turkish ? "Yanlış, tekrar dene!" : "Wrong, try again!" }
     static var typingIndicator: String { lang == .turkish ? "Yazıyor..." : "Typing..." }

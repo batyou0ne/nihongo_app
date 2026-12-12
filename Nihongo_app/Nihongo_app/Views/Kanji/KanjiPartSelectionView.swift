@@ -136,7 +136,6 @@ struct KanjiPartSelectionView: View {
         }
         .padding()
         .themeSurface()
-        .opacity(isUnlocked ? 1 : 0.6)
     }
 }
 
