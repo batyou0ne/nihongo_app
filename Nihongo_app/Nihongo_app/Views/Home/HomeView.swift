@@ -1,9 +1,9 @@
 import SwiftUI
 import SwiftData
 
-/// Uygulamanın giriş ekranı. Bir menü değil, bir gösterge paneli olacak şekilde
-/// düzenlendi: üstte 7 günlük seri şeridi, altında (varsa) "Kaldığın yer" kartı,
-/// sonra ilerleme çubuklu öğrenme modülleri ve en altta tekrar/özet bölümü.
+/// Uygulamanın giriş ekranı (tasarım: plan madde 10). Üstte logo ve Pro/hesap düğmeleri,
+/// altında (varsa) "Kaldığın yer" öne çıkan kartı, sonra seri kartı ile Tekrar/İlerleme
+/// kartları ve en altta pratik listesi (sohbet, AI, hikayeler).
 struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var userProgressRecords: [UserProgress]
@@ -30,54 +30,42 @@ struct HomeView: View {
     /// Kayıt veritabanı kurulunca `UserProgressService` tarafından oluşturulur; ekran yalnızca okur.
     private var userProgress: UserProgress? { userProgressRecords.first }
 
-    /// Bir modülde en az bir kez doğru bilinen öğe sayısı (ProgressOverviewView ile aynı ölçüt).
-    private func learnedCount(_ kind: LearnableItemKind) -> Int {
-        allProgress.filter { $0.itemKind == kind && $0.repetitionCount >= 1 }.count
+    /// En az bir kez doğru bilinen öğe sayısı (ProgressOverviewView ile aynı ölçüt).
+    private var learnedTotal: Int {
+        allProgress.filter { $0.repetitionCount >= 1 }.count
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xLarge) {
                     header
-                    streakStrip
 
                     if let resume {
-                        resumeCard(resume)
+                        HeroCard(
+                            systemImage: "rectangle.stack",
+                            eyebrow: L10n.resumeLabel,
+                            title: resume.title,
+                            value: "\(resume.done)",
+                            valueSuffix: "/\(resume.total)",
+                            fraction: resume.fraction,
+                            actionTitle: L10n.resumeButton
+                        ) {
+                            selectedResumeTarget = resume
+                        }
                     }
-
-                    practiceSection
-
-                    readingSection
 
                     reviewSection
+
+                    practiceSection
                 }
-                .padding(20)
+                .padding(.horizontal, Theme.Spacing.large)
+                .padding(.bottom, Theme.Spacing.xxLarge)
             }
             .scrollIndicators(.hidden)
-            .background(Theme.paper)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showPaywall = true
-                    } label: {
-                        Label("PRO", systemImage: SubscriptionManager.shared.isPro ? "crown.fill" : "crown")
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Theme.accent)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showSignIn = true
-                    } label: {
-                        Image(systemName: AuthService.shared.hasAccount
-                              ? "person.crop.circle.fill.badge.checkmark"
-                              : "person.crop.circle")
-                            .foregroundStyle(Theme.ink)
-                    }
-                }
-            }
+            .themeScreenBackground()
+            // Başlık ve eylemler içerikteki `PageHeader`'da; sistem çubuğu yalnızca alt sayfalarda.
+            .toolbarVisibility(.hidden, for: .navigationBar)
             .fullScreenCover(item: $selectedResumeTarget) { target in
                 NavigationStack {
                     resumeDestination(target)
@@ -112,85 +100,138 @@ struct HomeView: View {
     // MARK: - Başlık
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("開門")
-                .font(Theme.display(56))
-                .foregroundStyle(Theme.accent)
-            Text("Kaimon")
-                .font(Theme.heading(22))
-                .foregroundStyle(Theme.ink)
+        PageHeader {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xSmall) {
+                Text(L10n.appLogo)
+                    .font(Theme.japanese(30, weight: .bold))
+                    .foregroundStyle(Theme.accent)
+                Text(L10n.appName)
+                    .themeFont(.cardTitle)
+                    .foregroundStyle(Theme.ink)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(L10n.appName)
+            .accessibilityAddTraits(.isHeader)
+        } trailing: {
+            CircleIconButton(
+                systemImage: SubscriptionManager.shared.isPro ? "crown.fill" : "crown",
+                accessibilityLabel: L10n.proName,
+                style: .surfaceAccent
+            ) {
+                showPaywall = true
+            }
+            CircleIconButton(
+                systemImage: AuthService.shared.hasAccount ? "person.crop.circle.badge.checkmark" : "person",
+                accessibilityLabel: AuthService.shared.hasAccount ? L10n.accountTitle : L10n.signInTitle
+            ) {
+                showSignIn = true
+            }
         }
     }
 
-    // MARK: - Seri şeridi (son 7 gün)
+    // MARK: - Tekrar ve ilerleme
 
-    /// Sağdaki kareler soldan sağa 6 gün önce → bugün sırasında; çalışılan günler dolu.
-    private var streakStrip: some View {
-        let streak = userProgress?.activeStreak ?? 0
+    private var reviewSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+            SectionHeader(L10n.sectionReview)
 
-        return HStack(spacing: 10) {
-            Image(systemName: "flame.fill")
-                .foregroundStyle(streak > 0 ? Theme.accent : Theme.secondaryInk)
-            Text(streak > 0 ? L10n.streakText(streak) : L10n.noStreak)
-                .font(.system(size: 17, weight: .heavy))
-                .foregroundStyle(streak > 0 ? Theme.ink : Theme.secondaryInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            streakCard
 
-            Spacer(minLength: 8)
-
-            HStack(spacing: 5) {
-                ForEach((0..<7).reversed(), id: \.self) { daysAgo in
-                    let studied = userProgress?.didStudy(daysAgo: daysAgo) ?? false
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(studied ? Theme.accent : Theme.paper)
-                        .frame(width: 13, height: 13)
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(studied ? Theme.accent : Theme.secondaryInk, lineWidth: 1.5))
+            CardGrid {
+                NavigationLink {
+                    AccountRequiredView {
+                        ReviewListView()
+                    }
+                } label: {
+                    StatCard(
+                        systemImage: "arrow.triangle.2.circlepath",
+                        title: L10n.reviewTitle,
+                        value: "\(reviewItems.count)",
+                        unit: reviewItems.isEmpty ? L10n.reviewNoItems : L10n.reviewWaitingUnit,
+                        // Bekleyen öğe varsa ikon kabında vermilyon nokta çıkar.
+                        showsBadge: !reviewItems.isEmpty
+                    )
                 }
+                .buttonStyle(.themeCard)
+
+                NavigationLink {
+                    ProgressOverviewView()
+                } label: {
+                    StatCard(
+                        systemImage: "chart.bar",
+                        title: L10n.progressTitle,
+                        value: "\(learnedTotal)",
+                        unit: L10n.learnedUnit
+                    )
+                }
+                .buttonStyle(.themeCard)
             }
         }
-        .padding()
-        .inkBordered()
+    }
+
+    /// Seri kartı: üstte seri metni, altında son 7 gün (soldan sağa 6 gün önce → bugün).
+    private var streakCard: some View {
+        let streak = userProgress?.activeStreak ?? 0
+
+        return VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
+            HStack(spacing: Theme.Spacing.small) {
+                IconChip(systemImage: "flame", tint: streak > 0 ? Theme.accentText : Theme.secondaryInk)
+                Text(streak > 0 ? L10n.streakText(streak) : L10n.noStreak)
+                    .themeFont(.cardTitle)
+                    .foregroundStyle(streak > 0 ? Theme.ink : Theme.secondaryInk)
+            }
+            StreakDays(days: streakDays)
+        }
+        .themeCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var streakDays: [StreakDays.Day] {
+        let calendar = Calendar.current
+        let today = Date()
+        return (0..<7).reversed().map { daysAgo in
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
+            return StreakDays.Day(
+                id: daysAgo,
+                label: L10n.weekdayShort(date),
+                isStudied: userProgress?.didStudy(daysAgo: daysAgo) ?? false,
+                isToday: daysAgo == 0
+            )
+        }
+    }
+
+    // MARK: - Pratik
+
+    private var practiceSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+            SectionHeader(L10n.sectionPractice)
+
+            NavigationLink {
+                AccountRequiredView {
+                    ScenarioListView()
+                }
+            } label: {
+                ListRowCard(systemImage: "person.2", title: L10n.scenarioPractice, subtitle: L10n.scenarioPracticeSubtitle)
+            }
+            .buttonStyle(.themeCard)
+
+            AccountGatedButton {
+                showChat = true
+            } label: {
+                ListRowCard(systemImage: "message", title: L10n.aiChat, subtitle: L10n.aiChatSubtitle)
+            }
+            .buttonStyle(.themeCard)
+
+            NavigationLink {
+                ReadingMainView()
+            } label: {
+                ListRowCard(systemImage: "book", title: L10n.readingCardTitle, subtitle: L10n.readingCardSubtitle)
+            }
+            .buttonStyle(.themeCard)
+        }
     }
 
     // MARK: - Kaldığın yer
-
-    private func resumeCard(_ target: ResumeTarget) -> some View {
-        Button {
-            selectedResumeTarget = target
-        } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.resumeLabel)
-                    .font(.caption.weight(.heavy))
-                    .foregroundStyle(Theme.secondaryInk)
-
-                HStack(alignment: .firstTextBaseline) {
-                    Text(target.title)
-                        .font(Theme.heading(20))
-                        .foregroundStyle(Theme.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Spacer(minLength: 8)
-                    Text("\(target.done)/\(target.total)")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Theme.secondaryInk)
-                }
-
-                ProgressBar(fraction: target.fraction)
-
-                Text(L10n.resumeButton)
-                    .font(.system(size: 17, weight: .bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Theme.ink)
-                    .foregroundStyle(Theme.paper)
-                    .padding(.top, 2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .inkBordered(lineWidth: 3)
-        }
-    }
 
     @ViewBuilder
     private func resumeDestination(_ target: ResumeTarget) -> some View {
@@ -222,94 +263,6 @@ struct HomeView: View {
                     accentColor: Theme.accent,
                     title: target.title
                 )
-            }
-        }
-    }
-
-
-
-    // MARK: - Tekrar & ilerleme
-
-    private var reviewSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(L10n.sectionReview)
-
-            VStack(spacing: 12) {
-                NavigationLink {
-                    AccountRequiredView {
-                        ReviewListView()
-                    }
-                } label: {
-                    UtilityCard(
-                        systemImage: "exclamationmark.arrow.circlepath",
-                        title: L10n.reviewTitle,
-                        subtitle: reviewItems.isEmpty
-                            ? L10n.reviewNoItems
-                            : L10n.reviewItemsWaiting(reviewItems.count),
-                        // Bekleyen öğe varsa kart öne çıksın, yoksa geri çekilsin.
-                        isHighlighted: !reviewItems.isEmpty
-                    )
-                }
-
-                NavigationLink {
-                    ProgressOverviewView()
-                } label: {
-                    UtilityCard(
-                        systemImage: "chart.bar.fill",
-                        title: L10n.progressTitle,
-                        subtitle: L10n.progressSubtitle,
-                        isHighlighted: false
-                    )
-                }
-            }
-        }
-    }
-    
-    private var readingSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(L10n.sectionReading)
-
-            NavigationLink {
-                ReadingMainView()
-            } label: {
-                UtilityCard(
-                    systemImage: "book.fill",
-                    title: L10n.readingCardTitle,
-                    subtitle: L10n.readingCardSubtitle,
-                    isHighlighted: false
-                )
-            }
-        }
-    }
-
-    private var practiceSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(L10n.sectionPractice)
-            
-            VStack(spacing: 12) {
-                NavigationLink {
-                    AccountRequiredView {
-                        ScenarioListView()
-                    }
-                } label: {
-                    UtilityCard(
-                        systemImage: "person.2.fill",
-                        title: L10n.scenarioPractice,
-                        subtitle: nil,
-                        isHighlighted: false
-                    )
-                }
-                
-                AccountGatedButton {
-                    showChat = true
-                } label: {
-                    UtilityCard(
-                        systemImage: "message.fill",
-                        title: L10n.aiChat,
-                        subtitle: nil,
-                        isHighlighted: false
-                    )
-                }
             }
         }
     }
@@ -431,50 +384,6 @@ struct ResumeTarget: Hashable, Identifiable {
               let number = Int(pieces[1]), number > 0,
               !pieces[0].isEmpty else { return nil }
         return (pieces[0], number - 1)
-    }
-}
-
-// MARK: - Ortak parçalar
-
-/// Tekrar Çalış / İlerleme kartı: içerik modüllerinden ayrışsın diye ilerleme
-/// çubuğu yok ve daha alçak. `isHighlighted` ise vermilyon zeminle öne çıkar.
-private struct UtilityCard: View {
-    let systemImage: String
-    let title: String
-    let subtitle: String?
-    let isHighlighted: Bool
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Image(systemName: systemImage)
-                .font(.title3)
-                .foregroundStyle(isHighlighted ? Theme.paper : Theme.accent)
-                .frame(width: 30)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(Theme.heading(17))
-                    .foregroundStyle(isHighlighted ? Theme.paper : Theme.ink)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(isHighlighted ? Theme.paper.opacity(0.85) : Theme.secondaryInk)
-                }
-            }
-
-            Spacer()
-            Image(systemName: "arrow.right")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(isHighlighted ? Theme.paper : Theme.ink)
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(isHighlighted ? Theme.accent : Theme.paper)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.ink, lineWidth: 2))
     }
 }
 

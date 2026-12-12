@@ -8,6 +8,10 @@ enum L10n {
         LanguageManager.shared.current
     }
 
+    // MARK: - Marka
+    /// Logo (Japonca, çevrilmez).
+    static var appLogo: String { "開門" }
+
     // MARK: - Tab Bar
     static var tabHome: String { lang == .turkish ? "Ana" : "Home" }
     static var tabAlphabet: String { lang == .turkish ? "Alfabe" : "Alphabet" }
@@ -22,26 +26,48 @@ enum L10n {
     }
     static var noStreak: String { lang == .turkish ? "Seri yok — bugün başla" : "No streak — start today" }
     static var resumeLabel: String { lang == .turkish ? "KALDIĞIN YER" : "WHERE YOU LEFT OFF" }
-    static var resumeButton: String { lang == .turkish ? "DEVAM ET  →" : "CONTINUE  →" }
+    static var resumeButton: String { lang == .turkish ? "Devam et" : "Continue" }
+
+    /// Seri şeridindeki kısa gün adı ("Pt", "Sa" / "Mo", "Tu").
+    static func weekdayShort(_ date: Date) -> String {
+        let identifier = lang == .turkish ? "tr_TR" : "en_US"
+        let formatter: DateFormatter
+        if let cached = weekdayFormatters[identifier] {
+            formatter = cached
+        } else {
+            formatter = DateFormatter()
+            formatter.locale = Locale(identifier: identifier)
+            formatter.setLocalizedDateFormatFromTemplate("EEEEEE")
+            weekdayFormatters[identifier] = formatter
+        }
+        return formatter.string(from: date)
+    }
+    /// Dil başına bir biçimlendirici; her çizimde yeniden oluşturulmasın.
+    private static var weekdayFormatters: [String: DateFormatter] = [:]
 
     // MARK: - Sections
-    static var sectionReview: String { lang == .turkish ? "TEKRAR & İLERLEME" : "REVIEW & PROGRESS" }
-    static var sectionPractice: String { lang == .turkish ? "KONUŞMA PRATİĞİ" : "CONVERSATION PRACTICE" }
-    static var sectionReading: String { lang == .turkish ? "OKUMA" : "READING" }
+    static var sectionReview: String { lang == .turkish ? "Tekrar ve ilerleme" : "Review and progress" }
+    static var sectionPractice: String { lang == .turkish ? "Pratik" : "Practice" }
     static var sectionLearn: String { lang == .turkish ? "ÖĞREN" : "LEARN" }
 
     // MARK: - Review & Progress cards
     static var reviewTitle: String { lang == .turkish ? "Tekrar Çalış" : "Review" }
     static var reviewNoItems: String { lang == .turkish ? "Bekleyen öğe yok" : "No items pending" }
-    static func reviewItemsWaiting(_ count: Int) -> String {
-        lang == .turkish ? "\(count) öğe seni bekliyor" : "\(count) items waiting"
-    }
+    /// Tekrar kartında sayının altındaki birim ("12" → "öğe bekliyor").
+    static var reviewWaitingUnit: String { lang == .turkish ? "öğe bekliyor" : "items waiting" }
     static var progressTitle: String { lang == .turkish ? "İlerleme" : "Progress" }
-    static var progressSubtitle: String { lang == .turkish ? "Öğrenilenleri görüntüle" : "View learned items" }
+    /// İlerleme kartında sayının altındaki birim ("142" → "öğrenildi").
+    static var learnedUnit: String { lang == .turkish ? "öğrenildi" : "learned" }
 
     // MARK: - Practice
     static var scenarioPractice: String { lang == .turkish ? "Sohbet Pratiği" : "Chat Practice" }
+    static var scenarioPracticeSubtitle: String {
+        lang == .turkish ? "Hazır sahnelerde rol yap" : "Role-play everyday scenes"
+    }
     static var aiChat: String { lang == .turkish ? "AI ile Sohbet" : "Chat with AI" }
+    static var aiChatSubtitle: String {
+        lang == .turkish ? "Serbest konuş, düzeltme al" : "Talk freely, get corrections"
+    }
 
     // MARK: - Alphabet
     static var alphabetTitle: String { lang == .turkish ? "Alfabe" : "Alphabet" }

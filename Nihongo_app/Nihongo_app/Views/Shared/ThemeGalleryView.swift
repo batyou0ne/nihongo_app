@@ -8,7 +8,7 @@ struct ThemeGalleryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.large) {
-                PageHeader(L10n.tabHome, subtitle: L10n.progressSubtitle) {
+                PageHeader(L10n.tabHome, subtitle: L10n.readingCardSubtitle) {
                     CircleIconButton(systemImage: "crown", accessibilityLabel: L10n.proName, style: .surfaceAccent) {}
                     CircleIconButton(systemImage: "person", accessibilityLabel: L10n.accountTitle) {}
                 }
@@ -30,11 +30,11 @@ struct ThemeGalleryView: View {
 
                 CardGrid {
                     StatCard(systemImage: "arrow.triangle.2.circlepath", title: L10n.reviewTitle,
-                             value: "12", unit: L10n.reviewItemsWaiting(12), showsBadge: true) {
+                             value: "12", unit: L10n.reviewWaitingUnit, showsBadge: true) {
                         MiniBars(values: [0.3, 0.5, 0.4, 0.7, 1])
                     }
                     StatCard(systemImage: "chart.bar", title: L10n.progressTitle,
-                             value: "142", unit: L10n.progressSubtitle) {
+                             value: "142", unit: L10n.learnedUnit) {
                         Sparkline(points: [0.1, 0.3, 0.2, 0.6, 0.5, 0.95])
                     }
                 }
