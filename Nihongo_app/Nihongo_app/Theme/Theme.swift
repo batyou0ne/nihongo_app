@@ -38,6 +38,9 @@ enum Theme {
     /// Ekran zemini: açıkta sıcak krem, koyuda sıcak koyu gri (saf siyah değil).
     static let paper = Color(light: 0xF6F2EC, dark: 0x161618)
 
+    /// Ekranın üst kısmındaki sıcak ışık (yalnızca üstte, içeriğin arkasında).
+    static let backgroundGlow = Color(light: 0xF59646, lightAlpha: 0.26, dark: 0xEB5A1E, darkAlpha: 0.16)
+
     /// Kart yüzeyi.
     static let surface = Color(light: 0xFFFFFF, dark: 0x222226)
 

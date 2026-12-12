@@ -130,8 +130,10 @@ struct HeroCard: View {
 
             HStack(spacing: Theme.Spacing.xSmall) {
                 Text(actionTitle)
+                // Ok, buton yazısıyla birlikte ölçeklenir.
                 Image(systemName: "arrow.up.right")
-                    .font(.system(size: 15, weight: .bold))
+                    .imageScale(.small)
+                    .fontWeight(.bold)
                     .accessibilityHidden(true)
             }
             .themeFont(.button)
