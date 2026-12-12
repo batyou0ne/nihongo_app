@@ -93,11 +93,11 @@ struct ScenarioChatView: View {
                     if isSuccess {
                         Text(L10n.correctFeedback)
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Theme.successText)
                     } else {
                         Text(L10n.wrongFeedback)
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Theme.errorText)
                     }
                 }
             }
@@ -154,17 +154,17 @@ struct ScenarioChatView: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            FuriganaText(text: option.japanese, font: .system(size: 16, weight: .bold), color: (isWrong || isSelected) ? .white : Theme.ink)
+                            FuriganaText(text: option.japanese, font: .system(size: 16, weight: .bold), color: (isWrong || isSelected) ? Theme.onAccent : Theme.ink)
                         }
                         Spacer()
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity)
-                    .background(isWrong ? .red : (isSelected ? Theme.accentFill : Theme.surface))
-                    .foregroundStyle(isWrong || isSelected ? .white : Theme.ink)
+                    .background(isWrong ? Theme.error : (isSelected ? Theme.accentFill : Theme.surface))
+                    .foregroundStyle(isWrong || isSelected ? Theme.onAccent : Theme.ink)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(isWrong ? .red : (isSelected ? Theme.accentFill : Theme.hairline), lineWidth: 1)
+                            .strokeBorder(isWrong ? Theme.error : (isSelected ? Theme.accentFill : Theme.hairline), lineWidth: 1)
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }

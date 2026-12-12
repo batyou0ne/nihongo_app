@@ -7,12 +7,12 @@ import SwiftUI
 /// Diğer kategoriler → GrammarCategoryListView (N5 gramer kuralları)
 struct GrammarReferenceView: View {
 
-    private let categories: [(category: GrammarCategory, icon: String, color: Color)] = [
-        (.verb,        "arrowshape.turn.up.right.fill", Color(red: 0.92, green: 0.23, blue: 0.05)),
-        (.particle,    "link",                          Color(red: 0.13, green: 0.53, blue: 0.90)),
-        (.adjective,   "paintpalette.fill",             Color(red: 0.20, green: 0.70, blue: 0.40)),
-        (.conjunction, "arrow.triangle.merge",          Color(red: 0.80, green: 0.45, blue: 0.05)),
-        (.expression,  "quote.bubble.fill",             Color(red: 0.55, green: 0.20, blue: 0.80)),
+    private let categories: [(category: GrammarCategory, icon: String, color: Theme.CategoryColor)] = [
+        (.verb,        "arrowshape.turn.up.right.fill", Theme.grammarCategoryColor(.verb)),
+        (.particle,    "link",                          Theme.grammarCategoryColor(.particle)),
+        (.adjective,   "paintpalette.fill",             Theme.grammarCategoryColor(.adjective)),
+        (.conjunction, "arrow.triangle.merge",          Theme.grammarCategoryColor(.conjunction)),
+        (.expression,  "quote.bubble.fill",             Theme.grammarCategoryColor(.expression)),
     ]
 
     var body: some View {
@@ -42,7 +42,7 @@ struct GrammarReferenceView: View {
 
     @ViewBuilder
     private func navigationLinkForCategory(
-        _ entry: (category: GrammarCategory, icon: String, color: Color)
+        _ entry: (category: GrammarCategory, icon: String, color: Theme.CategoryColor)
     ) -> some View {
         if entry.category == .verb {
             NavigationLink {
@@ -54,7 +54,7 @@ struct GrammarReferenceView: View {
             NavigationLink {
                 GrammarCategoryListView(
                     category: entry.category,
-                    accentColor: entry.color
+                    accentColor: entry.color.foreground
                 )
             } label: {
                 categoryCard(entry, subtitle: grammarSubtitle(entry.category))
@@ -65,17 +65,17 @@ struct GrammarReferenceView: View {
     // MARK: - Category Card
 
     private func categoryCard(
-        _ entry: (category: GrammarCategory, icon: String, color: Color),
+        _ entry: (category: GrammarCategory, icon: String, color: Theme.CategoryColor),
         subtitle: String
     ) -> some View {
         HStack(spacing: 16) {
             ZStack {
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(entry.color.opacity(0.12))
+                    .fill(entry.color.background)
                     .frame(width: 52, height: 52)
                 Image(systemName: entry.icon)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(entry.color)
+                    .foregroundStyle(entry.color.foreground)
             }
 
             VStack(alignment: .leading, spacing: 3) {

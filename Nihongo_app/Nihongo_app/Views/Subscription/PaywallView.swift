@@ -172,8 +172,8 @@ struct PaywallView: View {
                                 .tracking(0.5)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 3)
-                                .background(Capsule().fill(Theme.accent))
-                                .foregroundStyle(.white)
+                                .background(Capsule().fill(Theme.accentFill))
+                                .foregroundStyle(Theme.onAccent)
                         }
                     }
                     Text(planSubtitle(plan, product: product))

@@ -229,7 +229,7 @@ struct ErrorBubble: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(Color.orange)
+                        .foregroundStyle(Theme.warningText)
                         .font(.system(size: 16))
                     Text(message.text)
                         .font(.system(size: 14))
@@ -256,7 +256,7 @@ struct ErrorBubble: View {
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .strokeBorder(Color.orange.opacity(0.7), lineWidth: 1.5)
+                    .strokeBorder(Theme.warningText.opacity(0.7), lineWidth: 1.5)
             )
             
             Spacer(minLength: 40)

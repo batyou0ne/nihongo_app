@@ -81,12 +81,18 @@ enum Theme {
     /// Doğru cevap metni ve ikonu (yüzey üzerinde).
     static let successText = Color(light: 0x146C3B, dark: 0x4CC38A)
 
+    /// Doğru cevap için yumuşak zemin (seçenek kutusu, tamamlanan satır).
+    static let successSoft = Color(light: 0x178045, lightAlpha: 0.12, dark: 0x4CC38A, darkAlpha: 0.16)
+
     /// Yanlış cevap zemini. Marka vermilyonundan ayırt edilsin diye daha koyu, mora çalan
     /// kırmızı; renk tek başına anlam taşımaz, yanında her zaman ✕ simgesi bulunur.
     static let error = Color(hex: 0xB3173D)
 
     /// Yanlış cevap metni ve ikonu (yüzey üzerinde).
     static let errorText = Color(light: 0xB3173D, dark: 0xFF6B86)
+
+    /// Yanlış cevap için yumuşak zemin.
+    static let errorSoft = Color(light: 0xB3173D, lightAlpha: 0.10, dark: 0xFF6B86, darkAlpha: 0.16)
 
     /// Uyarı metni ve ikonu (ör. çevrimdışı, kota uyarısı).
     static let warningText = Color(light: 0x8A5300, dark: 0xF2B04C)
@@ -136,6 +142,26 @@ enum Theme {
         static let adjective = matcha
         static let conjunction = amber
         static let expression = plum
+    }
+
+    /// Fiil tipine göre grup rengi: 1. grup vermilyon, 2. grup çivit, düzensizler erik.
+    static func verbGroupColor(_ type: VerbType) -> CategoryColor {
+        switch type {
+        case .ichidan: Category.verbGroup2
+        case .suru, .kuru, .aru: Category.verbGroup3
+        default: Category.verbGroup1
+        }
+    }
+
+    /// Gramer başvuru kategorisinin rengi.
+    static func grammarCategoryColor(_ category: GrammarCategory) -> CategoryColor {
+        switch category {
+        case .verb: Category.verb
+        case .particle: Category.particle
+        case .adjective: Category.adjective
+        case .conjunction: Category.conjunction
+        case .expression: Category.expression
+        }
     }
 
     // MARK: - Köşe yarıçapı

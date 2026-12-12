@@ -56,7 +56,7 @@ struct LockedLevelInfoSheet: View {
                         Spacer()
                         Text("%\(Int(progressData.overall * 100)) / %85")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(progressData.overall >= 0.85 ? .green : Theme.accent)
+                            .foregroundStyle(progressData.overall >= 0.85 ? Theme.successText : Theme.accentText)
                     }
 
                     ThemeProgressBar(fraction: progressData.overall, accessibilityLabel: L10n.progressTitle)
@@ -121,7 +121,7 @@ struct LockedLevelInfoSheet: View {
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Theme.secondaryInk)
             Image(systemName: fraction >= 0.85 ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(fraction >= 0.85 ? .green : Theme.secondaryInk)
+                .foregroundStyle(fraction >= 0.85 ? Theme.successText : Theme.secondaryInk)
         }
     }
 }

@@ -563,12 +563,12 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
             switch self {
             case .correct: Theme.success
             case .wrong: Theme.error
-            case .idle, .dimmed: Theme.paper
+            case .idle, .dimmed: Theme.surface
             }
         }
         var foreground: Color {
             switch self {
-            case .correct, .wrong: .white
+            case .correct, .wrong: Theme.onAccent
             case .idle, .dimmed: Theme.ink
             }
         }

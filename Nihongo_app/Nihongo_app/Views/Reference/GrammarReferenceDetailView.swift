@@ -182,6 +182,6 @@ struct GrammarReferenceDetailView: View {
             ],
             questions: []
         ),
-        accentColor: .blue
+        accentColor: Theme.Category.particle.foreground
     )
 }

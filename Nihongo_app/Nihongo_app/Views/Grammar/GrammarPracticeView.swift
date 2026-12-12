@@ -335,13 +335,13 @@ struct GrammarPracticeView: View {
 
     private func choiceBackground(isSelected: Bool, isCorrect: Bool) -> Color {
         guard isChoiceLocked else { return Theme.surface }
-        if isCorrect { return .green }
-        if isSelected { return Theme.accent }
-        return Theme.paper
+        if isCorrect { return Theme.success }
+        if isSelected { return Theme.error }
+        return Theme.surface
     }
 
     private func choiceForeground(isSelected: Bool, isCorrect: Bool) -> Color {
-        (isChoiceLocked && (isCorrect || isSelected)) ? .white : Theme.ink
+        (isChoiceLocked && (isCorrect || isSelected)) ? Theme.onAccent : Theme.ink
     }
 
     // MARK: - Kelime sıralama
@@ -398,7 +398,7 @@ struct GrammarPracticeView: View {
 
     private var orderAnswerTint: Color {
         guard isOrderChecked else { return Theme.surface }
-        return (isOrderCorrect ? Color.green : Theme.accent).opacity(0.18)
+        return isOrderCorrect ? Theme.successSoft : Theme.errorSoft
     }
 
     private func tokenChip(_ text: String, action: @escaping () -> Void) -> some View {

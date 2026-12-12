@@ -182,9 +182,9 @@ struct VocabularyPartSelectionView: View {
         HStack(spacing: 16) {
             Text("\(index + 1)")
                 .themeFont(.cardTitle)
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onAccent)
                 .frame(width: 40, height: 40)
-                .background(isUnlocked ? (isCompleted ? Color.green : Theme.accent) : Theme.secondaryInk)
+                .background(isUnlocked ? (isCompleted ? Theme.success : Theme.accentFill) : Theme.secondaryInk)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(level) Part \(index + 1)")
@@ -202,7 +202,7 @@ struct VocabularyPartSelectionView: View {
             } else if isCompleted {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.successText)
             } else if isUnlocked {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 14, weight: .bold))

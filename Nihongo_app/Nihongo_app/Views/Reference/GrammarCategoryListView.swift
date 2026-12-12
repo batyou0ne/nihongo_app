@@ -133,6 +133,6 @@ struct GrammarCategoryListView: View {
 
 #Preview {
     NavigationStack {
-        GrammarCategoryListView(category: .particle, accentColor: .blue)
+        GrammarCategoryListView(category: .particle, accentColor: Theme.Category.particle.foreground)
     }
 }

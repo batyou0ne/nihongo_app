@@ -113,17 +113,13 @@ struct VerbConjugationView: View {
             .font(.caption.weight(.bold))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(accentForType(type).opacity(0.15))
+            .background(Theme.verbGroupColor(type).background)
             .foregroundStyle(accentForType(type))
             .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     private func accentForType(_ type: VerbType) -> Color {
-        switch type {
-        case .ichidan:          return Color(red: 0.13, green: 0.53, blue: 0.90)
-        case .suru, .kuru, .aru: return Color(red: 0.60, green: 0.20, blue: 0.80)
-        default:                return Theme.accent
-        }
+        Theme.verbGroupColor(type).foreground
     }
 
     // MARK: - Group Picker

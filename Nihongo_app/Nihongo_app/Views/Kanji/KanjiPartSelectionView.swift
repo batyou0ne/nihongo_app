@@ -104,9 +104,9 @@ struct KanjiPartSelectionView: View {
         HStack(spacing: 16) {
             Text("\(index + 1)")
                 .themeFont(.cardTitle)
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onAccent)
                 .frame(width: 44, height: 44)
-                .background(isUnlocked ? (isCompleted ? Color.green : Theme.accent) : Theme.secondaryInk)
+                .background(isUnlocked ? (isCompleted ? Theme.success : Theme.accentFill) : Theme.secondaryInk)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(level) Kanji's Part \(index + 1)")
@@ -124,7 +124,7 @@ struct KanjiPartSelectionView: View {
             } else if isCompleted {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.successText)
             } else if isUnlocked {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 15, weight: .bold))

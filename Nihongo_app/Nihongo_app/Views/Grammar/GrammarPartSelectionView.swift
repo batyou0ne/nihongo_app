@@ -48,7 +48,7 @@ struct GrammarPartSelectionView: View {
 
                                             if isUnitComplete {
                                                 Image(systemName: "checkmark.seal.fill")
-                                                    .foregroundStyle(.green)
+                                                    .foregroundStyle(Theme.successText)
                                             } else if isProLocked {
                                                 ProBadge()
                                             } else if !isUnlocked {
@@ -180,7 +180,7 @@ struct GrammarPartSelectionView: View {
 
             if done {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.successText)
             } else if isUnlocked {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 15, weight: .bold))
@@ -191,7 +191,7 @@ struct GrammarPartSelectionView: View {
             }
         }
         .padding()
-        .background(done ? Color.green.opacity(0.12) : Theme.surface)
+        .background(done ? Theme.successSoft : Theme.surface)
         .themeTile()
     }
 }

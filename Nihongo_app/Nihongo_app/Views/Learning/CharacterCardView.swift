@@ -58,7 +58,7 @@ struct CharacterCardView: View {
 #Preview {
     CharacterCardView(
         character: JapaneseCharacter(character: "あ", romaji: "a", turkishPronunciation: "a", row: "a", strokeCount: 3),
-        accentColor: .red
+        accentColor: Theme.accent
     )
     .padding()
 }

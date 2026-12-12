@@ -79,7 +79,7 @@ struct GatewayExamView: View {
                         HStack(spacing: 4) {
                             ForEach(0..<3) { i in
                                 Image(systemName: i < hearts ? "heart.fill" : "heart")
-                                    .foregroundStyle(i < hearts ? .red : Theme.secondaryInk)
+                                    .foregroundStyle(i < hearts ? Theme.errorText : Theme.secondaryInk)
                                     .font(.system(size: 16))
                             }
                         }
@@ -167,11 +167,11 @@ struct GatewayExamView: View {
 
         if showResult {
             if isCorrectChoice {
-                bgColor = .green
-                fgColor = .white
+                bgColor = Theme.success
+                fgColor = Theme.onAccent
             } else if isSelected {
-                bgColor = Theme.accent
-                fgColor = .white
+                bgColor = Theme.error
+                fgColor = Theme.onAccent
             }
         }
 
@@ -273,12 +273,12 @@ struct GatewayExamView: View {
 
             ZStack {
                 Circle()
-                    .fill(Color.red.opacity(0.12))
+                    .fill(Theme.errorSoft)
                     .frame(width: 90, height: 90)
 
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 48))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Theme.errorText)
             }
 
             Text("Sınav Tamamlanamadı")
@@ -316,7 +316,7 @@ struct GatewayExamView: View {
         VStack(spacing: 20) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 60))
-                .foregroundStyle(.green)
+                .foregroundStyle(Theme.successText)
 
             Text("Tebrikler!")
                 .themeFont(.pageTitle)

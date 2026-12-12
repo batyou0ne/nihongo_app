@@ -202,9 +202,9 @@ struct QuizView<Item: QuizItem>: View {
 
     private func optionBackground(isSelected: Bool, isCorrectAnswer: Bool, showResult: Bool) -> Color {
         guard showResult else { return Theme.surface }
-        if isCorrectAnswer { return .green.opacity(0.25) }
-        if isSelected { return Theme.accent.opacity(0.25) }
-        return Theme.paper
+        if isCorrectAnswer { return Theme.successSoft }
+        if isSelected { return Theme.errorSoft }
+        return Theme.surface
     }
 
     private func recordStreakIfNeeded() {
