@@ -236,7 +236,7 @@ struct GrammarPracticeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(point.pattern)
-                        .font(Theme.heading(18))
+                        .font(Theme.japanese(18, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -288,7 +288,7 @@ struct GrammarPracticeView: View {
                 .font(.caption.weight(.heavy))
                 .foregroundStyle(Theme.secondaryInk)
 
-            FuriganaText(text: question.prompt, font: Theme.heading(22), color: Theme.ink)
+            FuriganaText(text: question.prompt, font: Theme.japanese(22, weight: .semibold), color: Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let hint = question.hint {
@@ -319,29 +319,37 @@ struct GrammarPracticeView: View {
             registerAnswer(correct: isCorrect)
         } label: {
             Text(option)
-                .font(.system(size: 17, weight: .bold))
+                .font(Theme.japanese(17, weight: .bold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-                .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity)
-                .frame(height: 60)
+                // Sağdaki ✓/✕ simgesine yer kalsın.
+                .padding(.horizontal, Theme.Spacing.xLarge)
+                .padding(.vertical, Theme.Spacing.small)
+                .frame(maxWidth: .infinity, minHeight: 60)
                 .background(choiceBackground(isSelected: isSelected, isCorrect: isCorrect))
                 .foregroundStyle(choiceForeground(isSelected: isSelected, isCorrect: isCorrect))
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+                .answerResult(choiceResult(isSelected: isSelected, isCorrect: isCorrect))
+                .themeTile()
         }
         .disabled(isChoiceLocked)
     }
 
     private func choiceBackground(isSelected: Bool, isCorrect: Bool) -> Color {
-        guard isChoiceLocked else { return Theme.paper }
-        if isCorrect { return .green }
-        if isSelected { return Theme.accent }
-        return Theme.paper
+        guard isChoiceLocked else { return Theme.surface }
+        if isCorrect { return Theme.success }
+        if isSelected { return Theme.error }
+        return Theme.surface
+    }
+
+    private func choiceResult(isSelected: Bool, isCorrect: Bool) -> AnswerResult {
+        guard isChoiceLocked else { return .none }
+        if isCorrect { return .correct }
+        return isSelected ? .wrong : .none
     }
 
     private func choiceForeground(isSelected: Bool, isCorrect: Bool) -> Color {
-        (isChoiceLocked && (isCorrect || isSelected)) ? .white : Theme.ink
+        (isChoiceLocked && (isCorrect || isSelected)) ? Theme.onAccent : Theme.ink
     }
 
     // MARK: - Kelime sıralama
@@ -352,7 +360,7 @@ struct GrammarPracticeView: View {
                 .font(.caption.weight(.heavy))
                 .foregroundStyle(Theme.secondaryInk)
 
-            FuriganaText(text: question.prompt, font: Theme.heading(20), color: Theme.ink)
+            FuriganaText(text: question.prompt, font: Theme.japanese(20, weight: .semibold), color: Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
             // Kurulan cevap
@@ -368,7 +376,7 @@ struct GrammarPracticeView: View {
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(10)
             .background(orderAnswerTint)
-            .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+            .themeTile()
 
             if orderAssembled.isEmpty {
                 Text("Aşağıdaki kelimelere dokunarak diz.")
@@ -397,8 +405,8 @@ struct GrammarPracticeView: View {
     }
 
     private var orderAnswerTint: Color {
-        guard isOrderChecked else { return Theme.paper }
-        return (isOrderCorrect ? Color.green : Theme.accent).opacity(0.18)
+        guard isOrderChecked else { return Theme.surface }
+        return isOrderCorrect ? Theme.successSoft : Theme.errorSoft
     }
 
     private func tokenChip(_ text: String, action: @escaping () -> Void) -> some View {
@@ -409,7 +417,7 @@ struct GrammarPracticeView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
                 .background(Theme.paper)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+                .themeTile()
         }
         .disabled(isOrderChecked)
     }
@@ -430,7 +438,7 @@ struct GrammarPracticeView: View {
                     .font(.system(size: 44))
                     .foregroundStyle(Theme.accent)
                 Text("Pratik Bitti")
-                    .font(Theme.display(32))
+                    .themeFont(.pageTitle)
                     .foregroundStyle(Theme.ink)
             }
 
@@ -441,12 +449,12 @@ struct GrammarPracticeView: View {
 
             if wrongSummary.isEmpty {
                 Text("Hiç yanlışın yok — mükemmel! 🎉")
-                    .font(Theme.heading(17))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(Theme.ink)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Tekrar bakılacaklar")
-                        .font(Theme.heading(19))
+                        .themeFont(.cardTitle)
                         .foregroundStyle(Theme.ink)
 
                     ScrollView {
@@ -454,7 +462,7 @@ struct GrammarPracticeView: View {
                             ForEach(wrongSummary) { entry in
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(entry.pointTitle)
-                                        .font(Theme.heading(15))
+                                        .themeFont(.cardTitle)
                                         .foregroundStyle(Theme.accent)
                                     Text(entry.prompt)
                                         .font(.subheadline)
@@ -466,7 +474,7 @@ struct GrammarPracticeView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(12)
-                                .inkBordered()
+                                .themeSurface()
                             }
                         }
                     }
@@ -495,7 +503,7 @@ struct GrammarPracticeView: View {
     private func statBox(value: Int, label: String) -> some View {
         VStack(spacing: 4) {
             Text("\(value)")
-                .font(Theme.display(32))
+                .themeFont(.statNumber)
                 .foregroundStyle(Theme.accent)
             Text(label)
                 .font(.subheadline)
@@ -503,7 +511,7 @@ struct GrammarPracticeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .inkBordered()
+        .themeSurface()
     }
 }
 

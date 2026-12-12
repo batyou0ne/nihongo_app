@@ -163,7 +163,19 @@ struct FuriganaText: View {
                     }
                 }
             }
+            // VoiceOver parçaları ve okunuşları tek tek okumasın: cümle bir bütün olarak,
+            // Japonca sesle okunur.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(spokenText))
         }
+    }
+
+    /// VoiceOver metni: okunuş etiketleri ("漢字[かんじ]") çıkarılmış, dili Japonca.
+    private var spokenText: AttributedString {
+        let plain = tokens.map(\.kanji).joined()
+        var attributed = AttributedString(plain)
+        attributed.languageIdentifier = "ja"
+        return attributed
     }
 }
 
@@ -236,7 +248,10 @@ struct FlowLayout: Layout {
             }
             
             size.width = rows.map(\.width).max() ?? 0
-            size.height = (rows.last?.elements.first?.rect.maxY ?? 0) - (rows.first?.elements.first?.rect.minY ?? 0)
+            // Yükseklik satırların toplamıdır. Eskiden ilk öğenin üst kenarından ölçülüyordu;
+            // satırın ilk parçası okunuşsuzsa (ör. "これ" + "水") okunuş satırı kadar eksik
+            // kalıyor ve alttaki metin üste biniyordu.
+            size.height = rows.isEmpty ? 0 : y + (rows.last?.height ?? 0)
         }
     }
 }

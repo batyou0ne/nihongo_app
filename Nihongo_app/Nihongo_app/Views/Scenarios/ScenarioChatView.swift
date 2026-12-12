@@ -88,27 +88,27 @@ struct ScenarioChatView: View {
             }
             
             VStack(alignment: msg.isBot ? .leading : .trailing, spacing: 4) {
-                FuriganaText(text: msg.text, font: .system(size: 16, weight: .medium), color: msg.isBot ? Theme.ink : Theme.paper)
+                FuriganaText(text: msg.text, font: .system(size: 16, weight: .medium), color: msg.isBot ? Theme.ink : Theme.onInk)
                 if let isSuccess = msg.isSuccessFeedback {
                     if isSuccess {
                         Text(L10n.correctFeedback)
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Theme.successText)
                     } else {
                         Text(L10n.wrongFeedback)
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Theme.errorText)
                     }
                 }
             }
             .padding(12)
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(msg.isBot ? Theme.paper : Theme.ink)
+                    .fill(msg.isBot ? Theme.surface : Theme.ink)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(msg.isBot ? Theme.ink.opacity(0.2) : .clear, lineWidth: 1)
+                    .strokeBorder(msg.isBot ? Theme.hairline : .clear, lineWidth: 1)
             )
             
             if msg.isBot {
@@ -154,19 +154,20 @@ struct ScenarioChatView: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            FuriganaText(text: option.japanese, font: .system(size: 16, weight: .bold), color: (isWrong || isSelected) ? .white : Theme.ink)
+                            FuriganaText(text: option.japanese, font: .system(size: 16, weight: .bold), color: (isWrong || isSelected) ? Theme.onAccent : Theme.ink)
                         }
                         Spacer()
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity)
-                    .background(isWrong ? .red : (isSelected ? Theme.accent : Theme.paper))
-                    .foregroundStyle(isWrong || isSelected ? .white : Theme.ink)
+                    .background(isWrong ? Theme.error : (isSelected ? Theme.accentFill : Theme.surface))
+                    .foregroundStyle(isWrong || isSelected ? Theme.onAccent : Theme.ink)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(isWrong ? .red : (isSelected ? Theme.accent : Theme.ink), lineWidth: 1.5)
+                            .strokeBorder(isWrong ? Theme.error : (isSelected ? Theme.accentFill : Theme.hairline), lineWidth: 1)
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .answerResult(isWrong ? .wrong : .none)
                 }
                 .disabled(showFeedback && isSelected)
             }
@@ -174,8 +175,8 @@ struct ScenarioChatView: View {
         .padding()
         .background(
             UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 24)
-                .fill(Theme.paper)
-                .shadow(color: Theme.ink.opacity(0.1), radius: 10, y: -5)
+                .fill(Theme.surface)
+                .shadow(color: Theme.shadow, radius: 10, y: -5)
         )
     }
     
@@ -184,7 +185,7 @@ struct ScenarioChatView: View {
             Text("🎉")
                 .font(.system(size: 44))
             Text(L10n.congratulations)
-                .font(Theme.display(24))
+                .themeFont(.sectionTitle)
                 .foregroundStyle(Theme.ink)
             Text(L10n.scenarioComplete)
                 .font(.subheadline)
@@ -195,20 +196,15 @@ struct ScenarioChatView: View {
                 dismiss()
             } label: {
                 Text(L10n.finishButton)
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.paper)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Theme.ink)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
             }
+            .buttonStyle(.themePrimary)
             .padding(.top, 8)
         }
         .padding(24)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 24)
-                .fill(Theme.paper)
-                .shadow(color: Theme.ink.opacity(0.1), radius: 10, y: -5)
+                .fill(Theme.surface)
+                .shadow(color: Theme.shadow, radius: 10, y: -5)
         )
     }
     

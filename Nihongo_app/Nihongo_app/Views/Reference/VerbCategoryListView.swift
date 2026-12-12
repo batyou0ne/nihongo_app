@@ -61,7 +61,7 @@ struct VerbCategoryListView: View {
                 }
             }
             .padding(12)
-            .inkBordered(lineWidth: 1.5)
+            .themeField()
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 10)
@@ -111,9 +111,9 @@ struct VerbCategoryListView: View {
 
     private var typeLegend: some View {
         HStack(spacing: 16) {
-            legendChip("Gr.1", color: Theme.accent, subtitle: "Godan")
-            legendChip("Gr.2", color: Color(red: 0.13, green: 0.53, blue: 0.90), subtitle: "Ichidan")
-            legendChip("する/くる", color: Color(red: 0.60, green: 0.20, blue: 0.80), subtitle: "Düzensiz")
+            legendChip("Gr.1", color: Theme.Category.verbGroup1.foreground, subtitle: "Godan")
+            legendChip("Gr.2", color: Theme.Category.verbGroup2.foreground, subtitle: "Ichidan")
+            legendChip("する/くる", color: Theme.Category.verbGroup3.foreground, subtitle: "Düzensiz")
             Spacer()
             Text("\(filtered.count) fiil")
                 .font(.caption)
@@ -138,14 +138,14 @@ struct VerbCategoryListView: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let kanji = verb.kanji {
                     Text(kanji)
-                        .font(Theme.heading(20))
+                        .font(Theme.japanese(20, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                     Text(verb.hiragana)
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryInk)
                 } else {
                     Text(verb.hiragana)
-                        .font(Theme.heading(20))
+                        .font(Theme.japanese(20, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                 }
             }
@@ -172,26 +172,25 @@ struct VerbCategoryListView: View {
             }
         }
         .padding(14)
-        .inkBordered()
+        .themeSurface()
     }
 
     private func typeTag(_ type: VerbType) -> some View {
-        let (label, color): (String, Color) = {
-            switch type {
-            case .ichidan:           return ("Gr.2", Color(red: 0.13, green: 0.53, blue: 0.90))
-            case .suru:              return ("する", Color(red: 0.60, green: 0.20, blue: 0.80))
-            case .kuru:              return ("くる", Color(red: 0.60, green: 0.20, blue: 0.80))
-            case .aru:               return ("ある", Color(red: 0.60, green: 0.20, blue: 0.80))
-            default:                 return ("Gr.1", Theme.accent)
-            }
-        }()
+        let label: String = switch type {
+        case .ichidan: "Gr.2"
+        case .suru: "する"
+        case .kuru: "くる"
+        case .aru: "ある"
+        default: "Gr.1"
+        }
+        let color = Theme.verbGroupColor(type)
 
         return Text(label)
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(color.opacity(0.13))
-            .foregroundStyle(color)
+            .background(color.background)
+            .foregroundStyle(color.foreground)
             .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 
@@ -203,7 +202,7 @@ struct VerbCategoryListView: View {
                 .font(.system(size: 36))
                 .foregroundStyle(Theme.secondaryInk)
             Text("'\(searchText)' için sonuç yok")
-                .font(Theme.heading(16))
+                .themeFont(.cardTitle)
                 .foregroundStyle(Theme.secondaryInk)
         }
         .frame(maxWidth: .infinity)

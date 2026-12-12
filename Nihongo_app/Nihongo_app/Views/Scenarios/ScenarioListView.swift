@@ -48,7 +48,7 @@ struct ScenarioListView: View {
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(scenario.title)
-                    .font(Theme.heading(20))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 
@@ -64,7 +64,7 @@ struct ScenarioListView: View {
                 .foregroundStyle(Theme.secondaryInk)
         }
         .padding(16)
-        .inkBordered()
+        .themeSurface()
     }
     
     private func loadScenarios() {

@@ -36,7 +36,7 @@ struct LockedLevelInfoSheet: View {
                     }
 
                     Text("\(level.rawValue) Seviyesi Kilitli")
-                        .font(Theme.display(28))
+                        .themeFont(.pageTitle)
                         .foregroundStyle(Theme.ink)
 
                     Text("Bu seviyenin derslerine erişebilmek için \(previousLevel.rawValue) seviyesini tamamlamalı veya Seviye Atlama Sınavı'nı (Test-Out) geçmelisin.")
@@ -51,15 +51,15 @@ struct LockedLevelInfoSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
                         Text("\(previousLevel.rawValue) İlerleme Durumu")
-                            .font(Theme.heading(17))
+                            .themeFont(.cardTitle)
                             .foregroundStyle(Theme.ink)
                         Spacer()
                         Text("%\(Int(progressData.overall * 100)) / %85")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(progressData.overall >= 0.85 ? .green : Theme.accent)
+                            .foregroundStyle(progressData.overall >= 0.85 ? Theme.successText : Theme.accentText)
                     }
 
-                    ProgressBar(fraction: progressData.overall)
+                    ThemeProgressBar(fraction: progressData.overall, accessibilityLabel: L10n.progressTitle)
 
                     Divider()
                         .padding(.vertical, 2)
@@ -69,7 +69,7 @@ struct LockedLevelInfoSheet: View {
                     progressMetricRow(title: "Gramer Üniteleri", fraction: progressData.grammar)
                 }
                 .padding(18)
-                .inkBordered()
+                .themeSurface()
 
                 Spacer()
 
@@ -82,29 +82,15 @@ struct LockedLevelInfoSheet: View {
                             Image(systemName: "bolt.fill")
                             Text("Seviyeyi Sınavla Atla (Test-Out)")
                         }
-                        .font(Theme.heading(16))
-                        .foregroundStyle(Theme.paper)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 52)
-                        .background(Theme.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
+                    .buttonStyle(.themeAccent)
 
                     Button {
                         dismiss()
                     } label: {
                         Text("Eksik Dersleri Tamamla")
-                            .font(Theme.heading(16))
-                            .foregroundStyle(Theme.ink)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 52)
-                            .background(Theme.paper)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .strokeBorder(Theme.ink, lineWidth: 2)
-                            )
                     }
+                    .buttonStyle(.themeSecondary)
                 }
                 .padding(.bottom, 16)
             }
@@ -135,7 +121,7 @@ struct LockedLevelInfoSheet: View {
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Theme.secondaryInk)
             Image(systemName: fraction >= 0.85 ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(fraction >= 0.85 ? .green : Theme.secondaryInk)
+                .foregroundStyle(fraction >= 0.85 ? Theme.successText : Theme.secondaryInk)
         }
     }
 }

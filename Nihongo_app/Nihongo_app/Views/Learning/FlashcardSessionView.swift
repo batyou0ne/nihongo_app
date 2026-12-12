@@ -341,7 +341,7 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
                         if showHint {
                             VStack(spacing: 4) {
                                 Text(hint.sentence)
-                                    .font(Theme.heading(18))
+                                    .font(Theme.japanese(18, weight: .semibold))
                                     .foregroundStyle(Theme.accent)
                                     .multilineTextAlignment(.center)
                                 Text(hint.translation)
@@ -401,12 +401,12 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
                     
                     if itemKind == .hiraganaCharacter || itemKind == .katakanaCharacter {
                         Text(promptText)
-                            .font(Theme.display(fontSize))
+                            .font(Theme.japanese(fontSize, weight: .bold))
                             .foregroundStyle(Theme.ink)
                             .minimumScaleFactor(0.3)
                             .lineLimit(1)
                     } else {
-                        FuriganaText(text: promptText, font: Theme.display(fontSize), color: Theme.ink)
+                        FuriganaText(text: promptText, font: Theme.japanese(fontSize, weight: .bold), color: Theme.ink)
                             .minimumScaleFactor(0.3)
                             .lineLimit(isAlt ? 3 : 1)
                     }
@@ -417,6 +417,7 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
                             Image(systemName: "speaker.wave.2.fill")
                                 .foregroundStyle(accentColor)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                 }
             }
@@ -446,18 +447,18 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
             // Sorulan karakter/kelime cevapla birlikte görünür kalır.
             if itemKind == .hiraganaCharacter || itemKind == .katakanaCharacter {
                 Text(item.prompt)
-                    .font(Theme.display(48))
+                    .font(Theme.japanese(48, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             } else {
-                FuriganaText(text: item.prompt, font: Theme.display(32), color: Theme.ink)
+                FuriganaText(text: item.prompt, font: Theme.japanese(32, weight: .bold), color: Theme.ink)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             }
 
             Text(item.flipRecap)
-                .font(Theme.heading(17))
+                .font(Theme.japanese(17, weight: .semibold))
                 .foregroundStyle(Theme.accent)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
@@ -563,12 +564,12 @@ struct FlashcardSessionView<Item: FlashcardItem>: View {
             switch self {
             case .correct: Theme.success
             case .wrong: Theme.error
-            case .idle, .dimmed: Theme.paper
+            case .idle, .dimmed: Theme.surface
             }
         }
         var foreground: Color {
             switch self {
-            case .correct, .wrong: .white
+            case .correct, .wrong: Theme.onAccent
             case .idle, .dimmed: Theme.ink
             }
         }

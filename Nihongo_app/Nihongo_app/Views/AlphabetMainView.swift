@@ -5,8 +5,6 @@ struct AlphabetMainView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var allProgress: [LearningItemProgress]
 
-
-
     enum AlphabetDisplayMode: Int {
         case practice
         case chart
@@ -21,16 +19,9 @@ struct AlphabetMainView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Başlık
-                HStack {
-                    Text(L10n.alphabetTitle)
-                        .font(Theme.display(36))
-                        .foregroundStyle(Theme.ink)
-                    Spacer()
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
+                PageHeader(L10n.alphabetTitle)
+                    .padding(.horizontal, Theme.Spacing.large)
+                    .padding(.bottom, Theme.Spacing.small)
 
                 // Tab Değiştirici: Kartlarla Çalış (Varsayılan) / Alfabe Tablosu (Sesli)
                 Picker("", selection: $displayMode) {
@@ -38,8 +29,8 @@ struct AlphabetMainView: View {
                     Text(L10n.alphabetChartTitle).tag(AlphabetDisplayMode.chart)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                .padding(.horizontal, Theme.Spacing.large)
+                .padding(.bottom, Theme.Spacing.small)
 
                 if displayMode == .practice {
                     practiceCardsView
@@ -47,18 +38,18 @@ struct AlphabetMainView: View {
                     AlphabetChartView()
                 }
             }
-            .background(Theme.paper)
-            .navigationBarTitleDisplayMode(.inline)
+            .themeScreenBackground()
+            .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .tint(Theme.accent)
     }
 
     private var practiceCardsView: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                SectionLabel(L10n.sectionLearn)
+            VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+                SectionHeader(L10n.sectionLearn)
 
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                CardGrid {
                     NavigationLink {
                         AccountRequiredView {
                             LearningView(characterType: .hiragana)
@@ -66,6 +57,7 @@ struct AlphabetMainView: View {
                     } label: {
                         ModuleCard(kind: .hiraganaCharacter, subtitle: "あいうえお", learned: learnedCount(.hiraganaCharacter))
                     }
+                    .buttonStyle(.themeCard)
 
                     NavigationLink {
                         AccountRequiredView {
@@ -74,16 +66,20 @@ struct AlphabetMainView: View {
                     } label: {
                         ModuleCard(kind: .katakanaCharacter, subtitle: "アイウエオ", learned: learnedCount(.katakanaCharacter))
                     }
+                    .buttonStyle(.themeCard)
 
                     NavigationLink {
                         KanjiLevelSelectionView()
                     } label: {
                         ModuleCard(kind: .kanji, subtitle: "N5 · 4 bölüm", learned: learnedCount(.kanji))
                     }
+                    .buttonStyle(.themeCard)
                 }
             }
-            .padding(20)
+            .padding(.horizontal, Theme.Spacing.large)
+            .padding(.bottom, Theme.Spacing.xxLarge)
         }
+        .scrollIndicators(.hidden)
     }
 }
 

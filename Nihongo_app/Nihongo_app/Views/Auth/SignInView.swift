@@ -37,12 +37,12 @@ struct SignInView: View {
                 .padding(.bottom, 28)
 
                 Text("開門")
-                    .font(Theme.display(48))
+                    .font(Theme.japanese(48, weight: .bold))
                     .foregroundStyle(Theme.accent)
                     .padding(.bottom, 10)
 
                 Text(mode == .signUp ? L10n.signUpTitle : L10n.signInTitle)
-                    .font(Theme.display(30))
+                    .themeFont(.pageTitle)
                     .foregroundStyle(Theme.ink)
                     .padding(.bottom, 8)
 
@@ -78,7 +78,7 @@ struct SignInView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
-                    .inkBordered()
+                    .themeSurface()
                 }
                 .padding(.top, 12)
 
@@ -106,18 +106,18 @@ struct SignInView: View {
                     TextField(L10n.firstNamePlaceholder, text: $firstName)
                         .textContentType(.givenName)
                         .padding(14)
-                        .inkBordered()
+                        .themeField()
 
                     TextField(L10n.lastNamePlaceholder, text: $lastName)
                         .textContentType(.familyName)
                         .padding(14)
-                        .inkBordered()
+                        .themeField()
                 }
 
                 TextField(L10n.agePlaceholder, text: $ageText)
                     .keyboardType(.numberPad)
                     .padding(14)
-                    .inkBordered()
+                    .themeField()
             }
 
             TextField(L10n.emailPlaceholder, text: $email)
@@ -126,12 +126,12 @@ struct SignInView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(14)
-                .inkBordered()
+                .themeField()
 
             SecureField(L10n.passwordPlaceholder, text: $password)
                 .textContentType(mode == .signUp ? .newPassword : .password)
                 .padding(14)
-                .inkBordered()
+                .themeField()
 
             if let errorMessage {
                 Text(errorMessage)

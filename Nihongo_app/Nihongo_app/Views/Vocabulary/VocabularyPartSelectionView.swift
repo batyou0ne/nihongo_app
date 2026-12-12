@@ -51,7 +51,7 @@ struct VocabularyPartSelectionView: View {
                             continueCard(index: activeIdx)
                         }
 
-                        SectionLabel("TÜM BÖLÜMLER (\(parts.count) PARÇA)")
+                        SectionHeader(L10n.allPartsTitle(parts.count))
 
                         // Parçalar Listesi
                         VStack(spacing: 12) {
@@ -150,7 +150,7 @@ struct VocabularyPartSelectionView: View {
                 }
 
                 Text("\(level) Kelimeler: Part \(index + 1)")
-                    .font(Theme.heading(20))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
 
                 Text("Hemen devam et ve bu bölümdeki 25 kelimeyi tamamla.")
@@ -164,15 +164,15 @@ struct VocabularyPartSelectionView: View {
                             .font(.system(size: 15, weight: .bold))
                         Image(systemName: "arrow.right")
                     }
-                    .foregroundStyle(Theme.paper)
+                    .foregroundStyle(Theme.onAccent)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 10)
-                    .background(Theme.accent)
+                    .background(Theme.accentFill)
                     .clipShape(Capsule())
                 }
             }
             .padding()
-            .inkBordered(lineWidth: 2.5)
+            .themeSurface()
         }
     }
 
@@ -181,14 +181,14 @@ struct VocabularyPartSelectionView: View {
     private func partRow(index: Int, count: Int, isUnlocked: Bool, isCompleted: Bool, isProLocked: Bool = false) -> some View {
         HStack(spacing: 16) {
             Text("\(index + 1)")
-                .font(Theme.heading(18))
-                .foregroundStyle(.white)
+                .themeFont(.cardTitle)
+                .foregroundStyle(Theme.onAccent)
                 .frame(width: 40, height: 40)
-                .background(isUnlocked ? (isCompleted ? Color.green : Theme.accent) : Theme.secondaryInk)
+                .background(isUnlocked ? (isCompleted ? Theme.success : Theme.accentFill) : Theme.secondaryInk)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(level) Part \(index + 1)")
-                    .font(Theme.heading(18))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
                 Text(isProLocked ? L10n.proUnlockHint : (isUnlocked ? (isCompleted ? "Tamamlandı • \(count) kelime" : "\(count) kelime") : "Kilitli • Önceki bölümü tamamla"))
                     .font(.caption)
@@ -202,7 +202,7 @@ struct VocabularyPartSelectionView: View {
             } else if isCompleted {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.successText)
             } else if isUnlocked {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 14, weight: .bold))
@@ -213,8 +213,7 @@ struct VocabularyPartSelectionView: View {
             }
         }
         .padding(14)
-        .inkBordered()
-        .opacity(isUnlocked ? 1 : 0.6)
+        .themeSurface()
     }
 }
 

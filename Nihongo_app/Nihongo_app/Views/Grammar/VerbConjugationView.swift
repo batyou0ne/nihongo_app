@@ -73,14 +73,14 @@ struct VerbConjugationView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let kanji = result.kanji {
                     Text(kanji)
-                        .font(Theme.display(36))
+                        .font(Theme.japanese(36, weight: .bold))
                         .foregroundStyle(Theme.ink)
                     Text(result.dictionaryForm)
-                        .font(Theme.heading(18))
+                        .font(Theme.japanese(18, weight: .semibold))
                         .foregroundStyle(Theme.secondaryInk)
                 } else {
                     Text(result.dictionaryForm)
-                        .font(Theme.display(36))
+                        .font(Theme.japanese(36, weight: .bold))
                         .foregroundStyle(Theme.ink)
                 }
                 if let meaning = turkishMeaning {
@@ -105,7 +105,7 @@ struct VerbConjugationView: View {
             }
         }
         .padding(20)
-        .inkBordered()
+        .themeSurface()
     }
 
     private func verbTypeBadge(_ type: VerbType) -> some View {
@@ -113,17 +113,13 @@ struct VerbConjugationView: View {
             .font(.caption.weight(.bold))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(accentForType(type).opacity(0.15))
+            .background(Theme.verbGroupColor(type).background)
             .foregroundStyle(accentForType(type))
             .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     private func accentForType(_ type: VerbType) -> Color {
-        switch type {
-        case .ichidan:          return Color(red: 0.13, green: 0.53, blue: 0.90)
-        case .suru, .kuru, .aru: return Color(red: 0.60, green: 0.20, blue: 0.80)
-        default:                return Theme.accent
-        }
+        Theme.verbGroupColor(type).foreground
     }
 
     // MARK: - Group Picker
@@ -141,11 +137,11 @@ struct VerbConjugationView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(selectedGroup == group ? Theme.ink : Color.clear)
-                        .foregroundStyle(selectedGroup == group ? Theme.paper : Theme.secondaryInk)
+                        .foregroundStyle(selectedGroup == group ? Theme.onInk : Theme.secondaryInk)
                 }
             }
         }
-        .inkBordered()
+        .themeSurface()
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
@@ -184,7 +180,7 @@ struct VerbConjugationView: View {
             // Right: Japanese form
             VStack(alignment: .trailing, spacing: 3) {
                 Text(form.japanese)
-                    .font(Theme.heading(20))
+                    .font(Theme.japanese(20, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .multilineTextAlignment(.trailing)
                 Text(form.romaji)
@@ -194,7 +190,7 @@ struct VerbConjugationView: View {
             .frame(width: 130, alignment: .trailing)
         }
         .padding(14)
-        .inkBordered()
+        .themeSurface()
     }
 
     // MARK: - Full Reference Table
@@ -203,7 +199,7 @@ struct VerbConjugationView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Tam Çekim Tablosu")
-                    .font(Theme.display(18))
+                    .themeFont(.sectionTitle)
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 Image(systemName: "tablecells")
@@ -236,7 +232,7 @@ struct VerbConjugationView: View {
                                 .foregroundStyle(Theme.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Text(form.japanese)
-                                .font(Theme.heading(17))
+                                .font(Theme.japanese(17, weight: .semibold))
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 140, alignment: .trailing)
                                 .multilineTextAlignment(.trailing)
@@ -252,7 +248,7 @@ struct VerbConjugationView: View {
                     }
                 }
             }
-            .inkBordered()
+            .themeSurface()
         }
     }
 }

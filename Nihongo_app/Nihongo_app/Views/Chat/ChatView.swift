@@ -24,9 +24,9 @@ struct ChatView: View {
                                 TypingIndicator()
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 12)
-                                    .background(Theme.paper)
+                                    .background(Theme.surface)
                                     .clipShape(RoundedRectangle(cornerRadius: 16))
-                                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.ink, lineWidth: 1.5))
+                                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.hairline, lineWidth: 1))
                                 Spacer()
                             }
                             .padding(.horizontal)
@@ -36,7 +36,7 @@ struct ChatView: View {
                     }
                     .padding(.vertical)
                 }
-                .background(Theme.paper.opacity(0.5))
+                .background(Theme.paper)
                 .onChange(of: viewModel.messages.count) { _, _ in
                     withAnimation {
                         proxy.scrollTo(viewModel.messages.last?.id, anchor: .bottom)
@@ -53,17 +53,17 @@ struct ChatView: View {
             
             // Input area
             VStack(spacing: 0) {
-                Divider().background(Theme.ink)
+                Divider()
                 if let remaining = gate.remainingAIMessages {
                     AIQuotaBanner(remaining: remaining, limit: gate.aiMessageLimit) { showPaywall = true }
-                    Divider().background(Theme.ink.opacity(0.2))
+                    Divider()
                 }
                 HStack(spacing: 12) {
                     TextField(L10n.chatInputPlaceholder, text: $inputText)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Theme.paper)
-                        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Theme.ink, lineWidth: 1.5))
+                        .background(Theme.surface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
                     
                     Button {
                         guard gate.canSendAIMessage else {
@@ -133,10 +133,10 @@ struct UserBubble: View {
             
             Text(message.text)
                 .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(Theme.paper)
+                .foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Theme.accent)
+                .background(Theme.accentFill)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
         }
         .padding(.horizontal)
@@ -174,6 +174,7 @@ struct BotBubble: View {
                             .background(Theme.accent.opacity(0.12))
                             .clipShape(Circle())
                     }
+                    .accessibilityLabel(L10n.listenButton)
                     .buttonStyle(.plain)
                 }
                 
@@ -191,11 +192,11 @@ struct BotBubble: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Theme.paper)
+            .background(Theme.surface)
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .strokeBorder(Theme.ink, lineWidth: 1.5)
+                    .strokeBorder(Theme.hairline, lineWidth: 1)
             )
             
             Spacer(minLength: 40)
@@ -229,7 +230,7 @@ struct ErrorBubble: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(Color.orange)
+                        .foregroundStyle(Theme.warningText)
                         .font(.system(size: 16))
                     Text(message.text)
                         .font(.system(size: 14))
@@ -252,11 +253,11 @@ struct ErrorBubble: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Theme.paper)
+            .background(Theme.surface)
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .strokeBorder(Color.orange.opacity(0.7), lineWidth: 1.5)
+                    .strokeBorder(Theme.warningText.opacity(0.7), lineWidth: 1.5)
             )
             
             Spacer(minLength: 40)

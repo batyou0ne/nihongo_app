@@ -103,14 +103,14 @@ struct KanjiPartSelectionView: View {
     private func partRow(index: Int, count: Int, isUnlocked: Bool, isCompleted: Bool, isProLocked: Bool = false) -> some View {
         HStack(spacing: 16) {
             Text("\(index + 1)")
-                .font(Theme.heading(19))
-                .foregroundStyle(.white)
+                .themeFont(.cardTitle)
+                .foregroundStyle(Theme.onAccent)
                 .frame(width: 44, height: 44)
-                .background(isUnlocked ? (isCompleted ? Color.green : Theme.accent) : Theme.secondaryInk)
+                .background(isUnlocked ? (isCompleted ? Theme.success : Theme.accentFill) : Theme.secondaryInk)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(level) Kanji's Part \(index + 1)")
-                    .font(Theme.heading(19))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
                 Text(isProLocked ? L10n.proUnlockHint : (isUnlocked ? (isCompleted ? "Tamamlandı • \(count) kanji" : "\(count) kanji") : "Kilitli • Önceki bölümü tamamla"))
                     .font(.subheadline)
@@ -124,7 +124,7 @@ struct KanjiPartSelectionView: View {
             } else if isCompleted {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.successText)
             } else if isUnlocked {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 15, weight: .bold))
@@ -135,8 +135,7 @@ struct KanjiPartSelectionView: View {
             }
         }
         .padding()
-        .inkBordered()
-        .opacity(isUnlocked ? 1 : 0.6)
+        .themeSurface()
     }
 }
 

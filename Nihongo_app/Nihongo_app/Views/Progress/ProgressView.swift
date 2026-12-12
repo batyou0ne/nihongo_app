@@ -55,7 +55,7 @@ struct ProgressOverviewView: View {
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(Theme.display(24))
+            .themeFont(.sectionTitle)
             .foregroundStyle(Theme.ink)
     }
 
@@ -75,7 +75,7 @@ struct ProgressOverviewView: View {
                     .foregroundStyle(Theme.secondaryInk)
             }
             .padding()
-            .inkBordered()
+            .themeSurface()
         }
     }
     
@@ -94,7 +94,7 @@ struct ProgressOverviewView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .bottom) {
                 Text(L10n.levelLabel(level))
-                    .font(Theme.display(28))
+                    .themeFont(.pageTitle)
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 Text("\(currentXP) / \(nextXP) XP")
@@ -105,7 +105,7 @@ struct ProgressOverviewView: View {
             progressBar(fraction: Double(currentXP) / Double(nextXP))
         }
         .padding()
-        .inkBordered()
+        .themeSurface()
     }
     
     private func timeChartSection() -> some View {
@@ -156,7 +156,7 @@ struct ProgressOverviewView: View {
             }
             .frame(height: 180)
             .padding()
-            .inkBordered()
+            .themeSurface()
         }
     }
 
@@ -168,7 +168,7 @@ struct ProgressOverviewView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title)
-                    .font(Theme.heading(17))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 Text("\(learned)/\(total)")
@@ -185,7 +185,7 @@ struct ProgressOverviewView: View {
             }
         }
         .padding()
-        .inkBordered()
+        .themeSurface()
     }
 
     private func jlptLevelSection() -> some View {
@@ -199,7 +199,7 @@ struct ProgressOverviewView: View {
 
                     HStack(spacing: 12) {
                         Text(level.rawValue)
-                            .font(Theme.heading(18))
+                            .themeFont(.cardTitle)
                             .foregroundStyle(isUnlocked ? Theme.accent : Theme.secondaryInk)
                             .frame(width: 36, alignment: .leading)
 
@@ -226,26 +226,16 @@ struct ProgressOverviewView: View {
                         }
                     }
                     .padding(14)
-                    .inkBordered()
+                    .themeSurface()
                     .opacity(isUnlocked ? 1 : 0.6)
                 }
             }
         }
     }
 
-    /// Keskin köşeli, siyah kenarlıklı ilerleme çubuğu — dolu kısım vermilyon.
+    /// Ortak ilerleme çubuğu; erişilebilirlik etiketi bulunduğu kartın metninden gelir.
     private func progressBar(fraction: Double) -> some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Rectangle()
-                    .fill(Theme.paper)
-                Rectangle()
-                    .fill(Theme.accent)
-                    .frame(width: geometry.size.width * min(max(fraction, 0), 1))
-            }
-            .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
-        }
-        .frame(height: 16)
+        ThemeProgressBar(fraction: fraction, height: 8)
     }
 }
 

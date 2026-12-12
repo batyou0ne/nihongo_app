@@ -8,6 +8,24 @@ enum L10n {
         LanguageManager.shared.current
     }
 
+    // MARK: - Seviye satırları
+    static func grammarTopicCount(_ count: Int) -> String { lang == .turkish ? "\(count) konu" : "\(count) topics" }
+    static func vocabularyWordCount(_ count: Int) -> String { lang == .turkish ? "\(count) kelime" : "\(count) words" }
+    static func lockedLevelSubtitle(_ detail: String) -> String { lang == .turkish ? "Kilitli · \(detail)" : "Locked · \(detail)" }
+
+    /// Büyük/küçük harf dönüşümü ve tarih biçimi için dil yerel ayarı.
+    static var locale: Locale { Locale(identifier: lang == .turkish ? "tr_TR" : "en_US") }
+    /// Seri şeridinin VoiceOver özeti.
+    static func streakWeekSummary(studied: Int, total: Int) -> String {
+        lang == .turkish
+            ? "Son \(total) gün: \(studied) gün çalışıldı"
+            : "Last \(total) days: studied on \(studied)"
+    }
+
+    // MARK: - Marka
+    /// Logo (Japonca, çevrilmez).
+    static var appLogo: String { "開門" }
+
     // MARK: - Tab Bar
     static var tabHome: String { lang == .turkish ? "Ana" : "Home" }
     static var tabAlphabet: String { lang == .turkish ? "Alfabe" : "Alphabet" }
@@ -22,26 +40,52 @@ enum L10n {
     }
     static var noStreak: String { lang == .turkish ? "Seri yok — bugün başla" : "No streak — start today" }
     static var resumeLabel: String { lang == .turkish ? "KALDIĞIN YER" : "WHERE YOU LEFT OFF" }
-    static var resumeButton: String { lang == .turkish ? "DEVAM ET  →" : "CONTINUE  →" }
+    static var resumeButton: String { lang == .turkish ? "Devam et" : "Continue" }
+
+    /// Seri şeridindeki kısa gün adı ("Pt", "Sa" / "Mo", "Tu").
+    static func weekdayShort(_ date: Date) -> String {
+        let identifier = lang == .turkish ? "tr_TR" : "en_US"
+        let formatter: DateFormatter
+        if let cached = weekdayFormatters[identifier] {
+            formatter = cached
+        } else {
+            formatter = DateFormatter()
+            formatter.locale = Locale(identifier: identifier)
+            formatter.setLocalizedDateFormatFromTemplate("EEEEEE")
+            weekdayFormatters[identifier] = formatter
+        }
+        return formatter.string(from: date)
+    }
+    /// Dil başına bir biçimlendirici; her çizimde yeniden oluşturulmasın.
+    private static var weekdayFormatters: [String: DateFormatter] = [:]
 
     // MARK: - Sections
-    static var sectionReview: String { lang == .turkish ? "TEKRAR & İLERLEME" : "REVIEW & PROGRESS" }
-    static var sectionPractice: String { lang == .turkish ? "KONUŞMA PRATİĞİ" : "CONVERSATION PRACTICE" }
-    static var sectionReading: String { lang == .turkish ? "OKUMA" : "READING" }
-    static var sectionLearn: String { lang == .turkish ? "ÖĞREN" : "LEARN" }
+    static var sectionReview: String { lang == .turkish ? "Tekrar ve ilerleme" : "Review and progress" }
+    static var sectionPractice: String { lang == .turkish ? "Pratik" : "Practice" }
+    static var sectionLearn: String { lang == .turkish ? "Öğren" : "Learn" }
+    /// Kelime seviyesindeki tüm parçaların başlığı.
+    static func allPartsTitle(_ count: Int) -> String {
+        lang == .turkish ? "Tüm bölümler (\(count) parça)" : "All parts (\(count))"
+    }
 
     // MARK: - Review & Progress cards
     static var reviewTitle: String { lang == .turkish ? "Tekrar Çalış" : "Review" }
     static var reviewNoItems: String { lang == .turkish ? "Bekleyen öğe yok" : "No items pending" }
-    static func reviewItemsWaiting(_ count: Int) -> String {
-        lang == .turkish ? "\(count) öğe seni bekliyor" : "\(count) items waiting"
-    }
+    /// Tekrar kartında sayının altındaki birim ("12" → "öğe bekliyor").
+    static var reviewWaitingUnit: String { lang == .turkish ? "öğe bekliyor" : "items waiting" }
     static var progressTitle: String { lang == .turkish ? "İlerleme" : "Progress" }
-    static var progressSubtitle: String { lang == .turkish ? "Öğrenilenleri görüntüle" : "View learned items" }
+    /// İlerleme kartında sayının altındaki birim ("142" → "öğrenildi").
+    static var learnedUnit: String { lang == .turkish ? "öğrenildi" : "learned" }
 
     // MARK: - Practice
     static var scenarioPractice: String { lang == .turkish ? "Sohbet Pratiği" : "Chat Practice" }
+    static var scenarioPracticeSubtitle: String {
+        lang == .turkish ? "Hazır sahnelerde rol yap" : "Role-play everyday scenes"
+    }
     static var aiChat: String { lang == .turkish ? "AI ile Sohbet" : "Chat with AI" }
+    static var aiChatSubtitle: String {
+        lang == .turkish ? "Serbest konuş, düzeltme al" : "Talk freely, get corrections"
+    }
 
     // MARK: - Alphabet
     static var alphabetTitle: String { lang == .turkish ? "Alfabe" : "Alphabet" }
@@ -81,6 +125,8 @@ enum L10n {
     }
 
     // MARK: - Dictionary
+    static var dictionaryVocabularyTab: String { lang == .turkish ? "Kelime sözlüğü" : "Vocabulary" }
+    static var grammarLibraryTitle: String { lang == .turkish ? "Dilbilgisi kütüphanesi" : "Grammar library" }
     static var dictionaryTitle: String { lang == .turkish ? "Sözlük" : "Dictionary" }
     static var dictionarySearch: String { lang == .turkish ? "Kelime veya anlam ara..." : "Search word or meaning..." }
 
@@ -223,6 +269,11 @@ enum L10n {
     // MARK: - Scenarios
     static var scenariosTitle: String { lang == .turkish ? "Senaryolar" : "Scenarios" }
     static var howToRespond: String { lang == .turkish ? "Nasıl cevap verirsin?" : "How would you respond?" }
+    /// Sesli okuma düğmesinin VoiceOver etiketi.
+    static var listenButton: String { lang == .turkish ? "Dinle" : "Listen" }
+    /// Seçenek kutusunun VoiceOver sonucu.
+    static var answerCorrect: String { lang == .turkish ? "Doğru cevap" : "Correct answer" }
+    static var answerWrong: String { lang == .turkish ? "Yanlış cevap" : "Wrong answer" }
     static var correctFeedback: String { lang == .turkish ? "Doğru!" : "Correct!" }
     static var wrongFeedback: String { lang == .turkish ? "Yanlış, tekrar dene!" : "Wrong, try again!" }
     static var typingIndicator: String { lang == .turkish ? "Yazıyor..." : "Typing..." }

@@ -42,10 +42,23 @@ struct NihongoApp: App {
 
     private var auth: AuthService { .shared }
 
+    /// DEBUG derlemesinde `-themeGallery` argümanıyla açılınca tasarım sistemi önizlemesi gösterilir.
+    private static var showsThemeGallery: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-themeGallery")
+        #else
+        false
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if auth.isResolved, let container = modelContainer {
+                if Self.showsThemeGallery {
+                    #if DEBUG
+                    ThemeGalleryView()
+                    #endif
+                } else if auth.isResolved, let container = modelContainer {
                     MainTabView()
                         .modelContainer(container)
                         // Hesap değişince bütün ekranlar yeni veritabanıyla baştan kurulur.

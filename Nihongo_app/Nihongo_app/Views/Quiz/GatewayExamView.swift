@@ -79,7 +79,7 @@ struct GatewayExamView: View {
                         HStack(spacing: 4) {
                             ForEach(0..<3) { i in
                                 Image(systemName: i < hearts ? "heart.fill" : "heart")
-                                    .foregroundStyle(i < hearts ? .red : Theme.secondaryInk)
+                                    .foregroundStyle(i < hearts ? Theme.errorText : Theme.secondaryInk)
                                     .font(.system(size: 16))
                             }
                         }
@@ -117,7 +117,7 @@ struct GatewayExamView: View {
     private func examContent(_ question: ExamQuestion) -> some View {
         VStack(spacing: 24) {
             // İlerleme Çubuğu
-            ProgressBar(fraction: progressFraction)
+            ThemeProgressBar(fraction: progressFraction, accessibilityLabel: L10n.progressTitle)
                 .padding(.horizontal, 20)
 
             Spacer()
@@ -132,7 +132,7 @@ struct GatewayExamView: View {
                 }
 
                 Text(question.prompt)
-                    .font(Theme.display(question.prompt.count > 15 ? 24 : 44))
+                    .font(Theme.japanese(question.prompt.count > 15 ? 24 : 44, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
@@ -141,8 +141,7 @@ struct GatewayExamView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 28)
-            .background(Theme.paper)
-            .inkBordered(lineWidth: 2)
+            .themeSurface()
             .padding(.horizontal, 20)
 
             Spacer()
@@ -163,16 +162,19 @@ struct GatewayExamView: View {
         let isCorrectChoice = option == question.correctAnswer
         let showResult = selectedOption != nil
 
-        var bgColor = Theme.paper
+        var bgColor = Theme.surface
         var fgColor = Theme.ink
+        var result = AnswerResult.none
 
         if showResult {
             if isCorrectChoice {
-                bgColor = .green
-                fgColor = .white
+                bgColor = Theme.success
+                fgColor = Theme.onAccent
+                result = .correct
             } else if isSelected {
-                bgColor = Theme.accent
-                fgColor = .white
+                bgColor = Theme.error
+                fgColor = Theme.onAccent
+                result = .wrong
             }
         }
 
@@ -180,16 +182,18 @@ struct GatewayExamView: View {
             submitAnswer(option, question: question)
         } label: {
             Text(option)
-                .font(.system(size: 16, weight: .bold))
+                .themeFont(.cardTitle)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity)
-                .frame(height: 64)
+                // Sağdaki ✓/✕ simgesine yer kalsın.
+                .padding(.horizontal, Theme.Spacing.xLarge)
+                .padding(.vertical, Theme.Spacing.small)
+                .frame(maxWidth: .infinity, minHeight: 64)
                 .background(bgColor)
                 .foregroundStyle(fgColor)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+                .answerResult(result)
+                .themeTile()
         }
         .disabled(selectedOption != nil)
     }
@@ -274,16 +278,16 @@ struct GatewayExamView: View {
 
             ZStack {
                 Circle()
-                    .fill(Color.red.opacity(0.12))
+                    .fill(Theme.errorSoft)
                     .frame(width: 90, height: 90)
 
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 48))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Theme.errorText)
             }
 
             Text("Sınav Tamamlanamadı")
-                .font(Theme.display(28))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
 
             if mode == .testOut {
@@ -306,13 +310,8 @@ struct GatewayExamView: View {
                 dismiss()
             } label: {
                 Text("Derslere Geri Dön")
-                    .font(Theme.heading(16))
-                    .foregroundStyle(Theme.paper)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .background(Theme.ink)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
             }
+            .buttonStyle(.themePrimary)
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
@@ -322,14 +321,14 @@ struct GatewayExamView: View {
         VStack(spacing: 20) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 60))
-                .foregroundStyle(.green)
+                .foregroundStyle(Theme.successText)
 
             Text("Tebrikler!")
-                .font(Theme.display(32))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
 
             Text("\(level.rawValue) sınavını başarıyla tamamladın.")
-                .font(Theme.heading(18))
+                .themeFont(.cardTitle)
                 .foregroundStyle(Theme.secondaryInk)
 
             Button("Devam Et") {

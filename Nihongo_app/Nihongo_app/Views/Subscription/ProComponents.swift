@@ -10,8 +10,8 @@ struct ProBadge: View {
         .font(.system(size: 11, weight: .heavy, design: .rounded))
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Capsule().fill(Theme.accent))
-        .foregroundStyle(.white)
+        .background(Capsule().fill(Theme.accentFill))
+        .foregroundStyle(Theme.onAccent)
     }
 }
 

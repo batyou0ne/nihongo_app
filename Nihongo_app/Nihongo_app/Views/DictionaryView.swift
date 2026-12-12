@@ -1,8 +1,15 @@
 import SwiftUI
 
-enum DictionaryTab: String, CaseIterable {
-    case vocabulary = "Kelime Sözlüğü"
-    case grammar = "Dilbilgisi Kütüphanesi"
+enum DictionaryTab: CaseIterable {
+    case vocabulary
+    case grammar
+
+    var title: String {
+        switch self {
+        case .vocabulary: L10n.dictionaryVocabularyTab
+        case .grammar: L10n.grammarLibraryTitle
+        }
+    }
 }
 
 struct DictionaryView: View {
@@ -26,15 +33,17 @@ struct DictionaryView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                PageHeader(selectedTab == .vocabulary ? L10n.dictionaryTitle : L10n.grammarLibraryTitle)
+                    .padding(.horizontal, Theme.Spacing.large)
+
                 Picker("", selection: $selectedTab) {
                     ForEach(DictionaryTab.allCases, id: \.self) { tab in
-                        Text(tab.rawValue).tag(tab)
+                        Text(tab.title).tag(tab)
                     }
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(Theme.paper)
+                .padding(.horizontal, Theme.Spacing.large)
+                .padding(.vertical, Theme.Spacing.small)
 
                 if selectedTab == .vocabulary {
                     vocabularyContent
@@ -42,9 +51,8 @@ struct DictionaryView: View {
                     GrammarReferenceView()
                 }
             }
-            .background(Theme.paper)
-            .navigationTitle(selectedTab == .vocabulary ? L10n.dictionaryTitle : "Dilbilgisi Kütüphanesi")
-            .navigationBarTitleDisplayMode(.large)
+            .themeScreenBackground()
+            .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .onAppear {
             if allWords.isEmpty {
@@ -76,7 +84,7 @@ struct DictionaryView: View {
                 }
             }
             .padding(12)
-            .inkBordered(lineWidth: 1.5)
+            .themeField()
             .padding(.horizontal, 20)
             .padding(.bottom, 10)
 
@@ -85,7 +93,7 @@ struct DictionaryView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline) {
                             Text(word.displayText)
-                                .font(Theme.heading(20))
+                                .font(Theme.japanese(20, weight: .semibold))
                                 .foregroundStyle(Theme.ink)
                             if !word.kanji.isEmpty {
                                 Text(word.hiragana)
@@ -107,10 +115,11 @@ struct DictionaryView: View {
                             .font(.title2)
                             .foregroundStyle(Theme.accent)
                     }
+                    .accessibilityLabel(L10n.listenButton)
                 }
                 .padding(.vertical, 8)
-                .listRowBackground(Theme.paper)
-                .listRowSeparatorTint(Theme.secondaryInk.opacity(0.3))
+                .listRowBackground(Color.clear)
+                .listRowSeparatorTint(Theme.hairline)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

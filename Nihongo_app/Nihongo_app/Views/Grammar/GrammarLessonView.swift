@@ -27,12 +27,8 @@ struct GrammarLessonView: View {
                         onNext?()
                     } label: {
                         Text("Anladım, Devam Et →")
-                            .font(.system(size: 17, weight: .bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Theme.ink)
-                            .foregroundStyle(Theme.paper)
                     }
+                    .buttonStyle(.themePrimary)
                     .padding(.top, 4)
                 } else {
                     NavigationLink {
@@ -41,12 +37,8 @@ struct GrammarLessonView: View {
                         }
                     } label: {
                         Text("Pratiğe geç →")
-                            .font(.system(size: 17, weight: .bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Theme.ink)
-                            .foregroundStyle(Theme.paper)
                     }
+                    .buttonStyle(.themePrimary)
                     .padding(.top, 4)
                 }
             }
@@ -70,7 +62,7 @@ struct GrammarLessonView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(point.pattern)
-                .font(Theme.display(34))
+                .font(Theme.japanese(34, weight: .bold))
                 .foregroundStyle(Theme.accent)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
@@ -90,13 +82,13 @@ struct GrammarLessonView: View {
                 .font(.caption.weight(.heavy))
                 .foregroundStyle(Theme.secondaryInk)
             Text(point.formula)
-                .font(Theme.heading(18))
+                .font(Theme.japanese(18, weight: .semibold))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .inkBordered()
+        .themeSurface()
     }
 
     // MARK: - Conjugation Table Button
@@ -111,7 +103,7 @@ struct GrammarLessonView: View {
                     .foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Fiil Çekim Tablosu")
-                        .font(Theme.heading(16))
+                        .themeFont(.cardTitle)
                         .foregroundStyle(Theme.ink)
                     Text("Geçmiş, Olumsuz, て, ます formlarını gör")
                         .font(.caption)
@@ -123,7 +115,7 @@ struct GrammarLessonView: View {
                     .foregroundStyle(Theme.secondaryInk)
             }
             .padding()
-            .inkBordered()
+            .themeSurface()
         }
         .buttonStyle(.plain)
     }
@@ -131,13 +123,13 @@ struct GrammarLessonView: View {
     private var examplesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Örnekler")
-                .font(Theme.display(20))
+                .themeFont(.sectionTitle)
                 .foregroundStyle(Theme.ink)
 
             ForEach(point.examples, id: \.japanese) { example in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        FuriganaText(text: example.japanese, font: Theme.heading(20), color: Theme.ink)
+                        FuriganaText(text: example.japanese, font: Theme.japanese(20, weight: .semibold), color: Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                         Button {
@@ -146,6 +138,7 @@ struct GrammarLessonView: View {
                             Image(systemName: "speaker.wave.2.fill")
                                 .foregroundStyle(Theme.accent)
                         }
+                        .accessibilityLabel(L10n.listenButton)
                     }
                     Text(example.romaji)
                         .font(.subheadline)
@@ -156,7 +149,7 @@ struct GrammarLessonView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
-                .inkBordered()
+                .themeSurface()
             }
         }
     }

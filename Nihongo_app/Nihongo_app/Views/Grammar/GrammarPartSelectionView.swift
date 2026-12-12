@@ -43,12 +43,12 @@ struct GrammarPartSelectionView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         HStack(spacing: 8) {
                                             Text("Ünite \(unit.id): \(unit.title)")
-                                                .font(Theme.display(24))
+                                                .themeFont(.sectionTitle)
                                                 .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
 
                                             if isUnitComplete {
                                                 Image(systemName: "checkmark.seal.fill")
-                                                    .foregroundStyle(.green)
+                                                    .foregroundStyle(Theme.successText)
                                             } else if isProLocked {
                                                 ProBadge()
                                             } else if !isUnlocked {
@@ -94,7 +94,6 @@ struct GrammarPartSelectionView: View {
                                     }
                                 }
                             }
-                            .opacity(isUnlocked ? 1 : 0.6)
                         }
                     }
                     .padding(20)
@@ -159,7 +158,7 @@ struct GrammarPartSelectionView: View {
 
         return HStack(spacing: 14) {
             Text(point.pattern)
-                .font(Theme.heading(20))
+                .font(Theme.japanese(20, weight: .semibold))
                 .foregroundStyle(isUnlocked ? Theme.accent : Theme.secondaryInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -167,7 +166,7 @@ struct GrammarPartSelectionView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(point.title)
-                    .font(Theme.heading(16))
+                    .themeFont(.cardTitle)
                     .foregroundStyle(isUnlocked ? Theme.ink : Theme.secondaryInk)
                     .lineLimit(1)
                 Text(point.romaji)
@@ -180,7 +179,7 @@ struct GrammarPartSelectionView: View {
 
             if done {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.successText)
             } else if isUnlocked {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 15, weight: .bold))
@@ -191,8 +190,8 @@ struct GrammarPartSelectionView: View {
             }
         }
         .padding()
-        .background(done ? Color.green.opacity(0.12) : Theme.paper)
-        .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+        .background(done ? Theme.successSoft : Theme.surface)
+        .themeTile()
     }
 }
 

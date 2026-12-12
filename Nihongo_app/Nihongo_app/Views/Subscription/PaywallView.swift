@@ -32,7 +32,7 @@ struct PaywallView: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Theme.paper.ignoresSafeArea()
+            ThemeScreenBackground()
 
             ScrollView {
                 if subscription.isPro {
@@ -43,18 +43,10 @@ struct PaywallView: View {
             }
             .scrollIndicators(.hidden)
 
-            Button {
+            CircleIconButton(systemImage: "xmark", accessibilityLabel: L10n.closeButton) {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .heavy))
-                    .foregroundStyle(Theme.ink)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Theme.paper))
-                    .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
             }
-            .padding(16)
-            .accessibilityLabel(L10n.closeButton)
+            .padding(Theme.Spacing.medium)
         }
         .task {
             await subscription.loadProducts()
@@ -111,14 +103,14 @@ struct PaywallView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("開門")
-                .font(Theme.display(48))
+                .font(Theme.japanese(48, weight: .bold))
                 .foregroundStyle(Theme.accent)
             Text(L10n.proName.uppercased())
                 .font(.caption.weight(.heavy))
                 .tracking(2)
                 .foregroundStyle(Theme.secondaryInk)
             Text(L10n.paywallHeadline)
-                .font(Theme.display(34))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -132,7 +124,7 @@ struct PaywallView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .inkBordered()
+        .themeSurface()
     }
 
     private func benefitRow(_ icon: String, _ text: String) -> some View {
@@ -164,7 +156,7 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(planTitle(plan))
-                            .font(Theme.heading(18))
+                            .themeFont(.cardTitle)
                             .foregroundStyle(Theme.ink)
                         if plan == .yearly {
                             Text(L10n.planBestValue)
@@ -172,8 +164,8 @@ struct PaywallView: View {
                                 .tracking(0.5)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 3)
-                                .background(Capsule().fill(Theme.accent))
-                                .foregroundStyle(.white)
+                                .background(Capsule().fill(Theme.accentFill))
+                                .foregroundStyle(Theme.onAccent)
                         }
                     }
                     Text(planSubtitle(plan, product: product))
@@ -185,7 +177,7 @@ struct PaywallView: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(product.displayPrice)
-                        .font(Theme.heading(18))
+                        .themeFont(.cardTitle)
                         .foregroundStyle(Theme.ink)
                     Text(planSuffix(plan))
                         .font(.caption)
@@ -194,11 +186,15 @@ struct PaywallView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 16).fill(isSelected ? Theme.accent.opacity(0.08) : Theme.paper))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(isSelected ? Theme.accent : Theme.ink.opacity(0.35), lineWidth: isSelected ? 3 : 1.5)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
+                    .fill(isSelected ? Theme.Category.vermilion.background : Theme.surface)
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
+                    .strokeBorder(isSelected ? Theme.accentFill : Theme.hairline, lineWidth: isSelected ? 2 : 1)
+            )
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         .buttonStyle(.plain)
     }
@@ -239,7 +235,7 @@ struct PaywallView: View {
         } label: {
             ZStack {
                 if subscription.isPurchasing {
-                    ProgressView().tint(Theme.paper)
+                    ProgressView().tint(Theme.onInk)
                 } else {
                     Text(buttonTitle)
                 }
@@ -330,10 +326,10 @@ struct PaywallView: View {
     private var activeContent: some View {
         VStack(spacing: 20) {
             Text("開門")
-                .font(Theme.display(64))
+                .font(Theme.japanese(64, weight: .bold))
                 .foregroundStyle(Theme.accent)
             Text(L10n.proActiveTitle)
-                .font(Theme.display(30))
+                .themeFont(.pageTitle)
                 .foregroundStyle(Theme.ink)
             Text(L10n.proActiveSubtitle)
                 .font(.body)
@@ -346,7 +342,7 @@ struct PaywallView: View {
             if case .pro(let plan, let expiresAt) = subscription.entitlement {
                 VStack(spacing: 4) {
                     Text(planTitle(plan))
-                        .font(Theme.heading(18))
+                        .themeFont(.cardTitle)
                     if let expiresAt {
                         Text(L10n.renewsOn(expiresAt.formatted(date: .abbreviated, time: .omitted)))
                             .font(.footnote)
@@ -355,7 +351,7 @@ struct PaywallView: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity)
-                .inkBordered()
+                .themeSurface()
 
                 Button(L10n.manageSubscription) {
                     showManageSubscriptions = true
