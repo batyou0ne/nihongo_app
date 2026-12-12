@@ -30,5 +30,12 @@ bulut senkronizasyonu) · Google ile giriş · iOS yerleşik TTS ile telaffuz
 
 ## Tasarım
 
-Beyaz zemin, ağır siyah tipografi, tek vurgu rengi olarak vermilyon kırmızısı
-ve keskin köşeler — brutalist/editoryal stil (`Theme/Theme.swift`).
+Yumuşak yüzeyler: sıcak krem zemin, kenarlıksız beyaz kartlar, büyük köşeler ve tek
+vurgu rengi olarak vermilyon (#EB3B0D). Koyu modda zemin saf siyah değil, sıcak koyu gri.
+Tüm renkler, köşe yarıçapları (12/20/28 ve kapsül) ve boşluklar `Theme/Theme.swift`
+içinde; yazı ölçeği `Theme/ThemeTypography.swift` içinde.
+
+- Başlıklar ve büyük sayılar: Bricolage Grotesque (SIL Open Font License,
+  `Fonts/BricolageGrotesque-OFL.txt`).
+- Gövde, buton ve etiketler: SF Pro. Japonca metin: sistem Japonca fontu.
+- Tüm yazılar Dynamic Type ile ölçeklenir.
