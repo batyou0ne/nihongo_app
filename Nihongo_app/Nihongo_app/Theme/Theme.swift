@@ -27,6 +27,9 @@ enum Theme {
     /// Öne çıkan kartın degradesinin koyu ucu.
     static let accentFillDeep = Color(hex: 0x8F2306)
 
+    /// Öne çıkan kartın sağ üst köşesindeki sıcak amber ışık.
+    static let accentGlow = Color(hex: 0xFF8C3C)
+
     /// Vermilyon veya durum renkleriyle dolu zeminlerin üzerindeki yazı ve ikon.
     static let onAccent = Color(hex: 0xFFFFFF)
 
@@ -60,6 +63,9 @@ enum Theme {
 
     /// `ink` dolgulu zeminin üzerindeki yazı ve ikon.
     static let onInk = Color(light: 0xFFFFFF, dark: 0x1A1816)
+
+    /// İki modda da koyu mürekkep: renkli kartın üstündeki beyaz butonun yazısı.
+    static let darkInk = Color(hex: 0x1A1816)
 
     /// Pasif öğeler (boş seri noktası, kapalı çubuk).
     static let inactive = Color(light: 0x1A1816, lightAlpha: 0.14, dark: 0xFFFFFF, darkAlpha: 0.18)
@@ -158,7 +164,7 @@ enum Theme {
 
     enum Elevation {
         /// Kart gölgesinin bulanıklık yarıçapı.
-        static let cardRadius: CGFloat = 20
+        static let cardRadius: CGFloat = 12
         /// Kart gölgesinin dikey kayması.
         static let cardY: CGFloat = 6
     }
@@ -173,21 +179,7 @@ enum Theme {
     }
 }
 
-// MARK: - Geçiş dönemi bileşenleri (Faz 2'de yenileriyle değiştirilecek)
-
-/// Mürekkep zeminli, yuvarlak köşeli birincil buton.
-struct PrimaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 17, weight: .bold, design: .rounded))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(Theme.ink)
-            .foregroundStyle(Theme.onInk)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .opacity(configuration.isPressed ? 0.75 : 1)
-    }
-}
+// MARK: - Geçiş dönemi (Faz 3'te `themeCard()` ile değiştirilecek)
 
 /// Yuvarlak köşeli, kenarlıklı kart/kutu görünümü.
 struct InkBorder: ViewModifier {
