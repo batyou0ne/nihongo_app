@@ -270,6 +270,8 @@ enum L10n {
     static var scenariosTitle: String { lang == .turkish ? "Senaryolar" : "Scenarios" }
     static var howToRespond: String { lang == .turkish ? "Nasıl cevap verirsin?" : "How would you respond?" }
     /// Sesli okuma düğmesinin VoiceOver etiketi.
+    static var showTranslation: String { lang == .turkish ? "Çeviriyi göster" : "Show translation" }
+    static var hideTranslation: String { lang == .turkish ? "Çeviriyi gizle" : "Hide translation" }
     static var listenButton: String { lang == .turkish ? "Dinle" : "Listen" }
     /// Seçenek kutusunun VoiceOver sonucu.
     static var answerCorrect: String { lang == .turkish ? "Doğru cevap" : "Correct answer" }

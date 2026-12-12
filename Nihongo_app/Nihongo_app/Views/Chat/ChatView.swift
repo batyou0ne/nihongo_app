@@ -5,6 +5,9 @@ struct ChatView: View {
     @State private var inputText = ""
     @Environment(\.dismiss) private var dismiss
     @State private var showPaywall = false
+    /// Çevirisi açılan mesajlar. Liste tembel çizildiği için durum burada tutulur;
+    /// mesaj ekrandan çıkıp geri gelince çeviri kapanmaz.
+    @State private var revealedTranslations: Set<ChatMessage.ID> = []
     private let gate = FeatureGate.shared
     
     var body: some View {
@@ -13,7 +16,11 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(spacing: 12) {
                         ForEach(viewModel.messages) { message in
-                            MessageBubble(message: message) {
+                            MessageBubble(
+                                message: message,
+                                isTranslationVisible: revealedTranslations.contains(message.id),
+                                onToggleTranslation: { toggleTranslation(message.id) }
+                            ) {
                                 viewModel.retryLastMessage()
                             }
                             .id(message.id)
@@ -107,10 +114,22 @@ struct ChatView: View {
         }
         .background(Theme.paper)
     }
+
+    private func toggleTranslation(_ id: ChatMessage.ID) {
+        withAnimation(.easeOut(duration: 0.2)) {
+            if revealedTranslations.contains(id) {
+                revealedTranslations.remove(id)
+            } else {
+                revealedTranslations.insert(id)
+            }
+        }
+    }
 }
 
 struct MessageBubble: View {
     let message: ChatMessage
+    var isTranslationVisible: Bool = false
+    var onToggleTranslation: () -> Void = {}
     var onRetry: () -> Void = {}
     
     var body: some View {
@@ -119,7 +138,11 @@ struct MessageBubble: View {
         } else if message.isUser {
             UserBubble(message: message)
         } else {
-            BotBubble(message: message)
+            BotBubble(
+                message: message,
+                isTranslationVisible: isTranslationVisible,
+                onToggleTranslation: onToggleTranslation
+            )
         }
     }
 }
@@ -145,13 +168,16 @@ struct UserBubble: View {
 
 struct BotBubble: View {
     let message: ChatMessage
+    /// Çeviri varsayılan olarak gizli; kullanıcı balonun yanındaki düğmeyle açar.
+    var isTranslationVisible: Bool = false
+    var onToggleTranslation: () -> Void = {}
     
     private var parsed: (japanese: String, translation: String?) {
         parseMessage(message.text)
     }
     
     var body: some View {
-        HStack {
+        HStack(alignment: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 // Japanese content & Audio button
                 HStack(alignment: .top, spacing: 10) {
@@ -178,8 +204,8 @@ struct BotBubble: View {
                     .buttonStyle(.plain)
                 }
                 
-                // Turkish Translation (if available)
-                if let translation = parsed.translation {
+                // Türkçe çeviri: yalnızca kullanıcı isteyince, cümlenin altında.
+                if isTranslationVisible, let translation = parsed.translation {
                     VStack(alignment: .leading, spacing: 4) {
                         Divider()
                             .background(Theme.ink.opacity(0.12))
@@ -188,6 +214,7 @@ struct BotBubble: View {
                             .foregroundStyle(Theme.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
             .padding(.horizontal, 16)
@@ -198,10 +225,33 @@ struct BotBubble: View {
                 RoundedRectangle(cornerRadius: 18)
                     .strokeBorder(Theme.hairline, lineWidth: 1)
             )
-            
+
+            if parsed.translation != nil {
+                translationButton
+            }
+
             Spacer(minLength: 40)
         }
         .padding(.horizontal)
+    }
+
+    /// Balonun yanındaki küçük çeviri düğmesi; açıkken vermilyon dolgulu.
+    private var translationButton: some View {
+        Button(action: onToggleTranslation) {
+            Image(systemName: "character.bubble")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isTranslationVisible ? Theme.onAccent : Theme.secondaryInk)
+                .frame(width: 30, height: 30)
+                .background(
+                    Circle().fill(isTranslationVisible ? Theme.accentFill : Theme.surface)
+                )
+                .overlay(Circle().strokeBorder(isTranslationVisible ? Color.clear : Theme.hairline, lineWidth: 1))
+                // Küçük görünür, ama dokunma alanı 44 pt.
+                .frame(width: Theme.Size.minTouchTarget, height: Theme.Size.minTouchTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isTranslationVisible ? L10n.hideTranslation : L10n.showTranslation)
     }
     
     private func parseMessage(_ text: String) -> (japanese: String, translation: String?) {
